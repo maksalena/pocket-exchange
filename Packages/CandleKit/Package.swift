@@ -8,7 +8,7 @@ let package = Package(
     products: [
         .library(
             name: "CandleKit",
-            targets: ["CoreKit", "DesignSystem", "Networking", "Persistence", "MarketData", "TestSupport", "CatalogFeature", "WatchlistFeature"]
+            targets: ["CoreKit", "DesignSystem", "Networking", "Persistence", "MarketData", "TestSupport", "CatalogFeature", "WatchlistFeature", "ChartKit", "DetailFeature"]
         )
     ],
     targets: [
@@ -24,12 +24,15 @@ let package = Package(
         /// Deterministic demo data: used by unit tests and by the app in UI-test mode.
         .target(name: "TestSupport", dependencies: ["CoreKit", "Networking", "Persistence", "MarketData"]),
         .target(name: "CatalogFeature", dependencies: ["CoreKit", "DesignSystem", "Networking", "MarketData", "Persistence"]),
+        .target(name: "ChartKit", dependencies: ["CoreKit", "DesignSystem"]),
+        .target(name: "DetailFeature", dependencies: ["CoreKit", "DesignSystem", "ChartKit", "Networking", "MarketData", "Persistence"]),
         .target(name: "WatchlistFeature", dependencies: ["CoreKit", "DesignSystem", "Networking", "MarketData", "Persistence"]),
 
         .testTarget(name: "CoreKitTests", dependencies: ["CoreKit"]),
         .testTarget(name: "NetworkingTests", dependencies: ["Networking"], resources: [.copy("Fixtures")]),
         .testTarget(name: "PersistenceTests", dependencies: ["Persistence"]),
         .testTarget(name: "MarketDataTests", dependencies: ["MarketData", "TestSupport"]),
-        .testTarget(name: "FeatureTests", dependencies: ["CatalogFeature", "WatchlistFeature", "Persistence", "TestSupport"])
+        .testTarget(name: "ChartKitTests", dependencies: ["ChartKit"]),
+        .testTarget(name: "FeatureTests", dependencies: ["CatalogFeature", "WatchlistFeature", "DetailFeature", "Persistence", "TestSupport"])
     ]
 )

@@ -1,4 +1,5 @@
 import UIKit
+import CoreKit
 import DesignSystem
 
 /// Root coordinator: builds the tab bar and owns app-level flows.
@@ -42,10 +43,24 @@ final class AppCoordinator: Coordinator {
            let tab = ProcessInfo.processInfo.arguments.dropFirst(index + 1).first.flatMap(Int.init) {
             tabBarController.selectedIndex = tab
         }
+        #if DEBUG
+        openDebugDetailIfRequested(in: market.navigationController)
+        #endif
         window.rootViewController = RootViewController(content: tabBarController, networkStatus: dependencies.networkStatus)
         window.tintColor = Theme.Color.accent
         window.makeKeyAndVisible()
     }
+
+    #if DEBUG
+    /// `-openSecid SBER` opens the instrument screen on launch (screenshots, manual QA).
+    private func openDebugDetailIfRequested(in navigation: UINavigationController) {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard let index = arguments.firstIndex(of: "-openSecid"), index + 1 < arguments.count else { return }
+        let secid = arguments[index + 1]
+        let instrument = Instrument(secid: secid, board: "TQBR", shortName: secid, fullName: secid, lotSize: 1, decimals: 2)
+        detailRouter.showDetail(for: instrument, in: navigation)
+    }
+    #endif
 
     func sceneDidBecomeActive() {}
     func sceneWillResignActive() {}
