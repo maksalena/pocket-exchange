@@ -1,0 +1,15 @@
+{
+"securities": {
+	"columns": ["SECID", "SHORTNAME", "NAME"], 
+	"data": [
+		["IMOEX", "Индекс МосБиржи", "Индекс МосБиржи"],
+		["RGBI", "Индекс Мосбиржи гос обл RGBI", "Индекс Мосбиржи государственных облигаций ценовой"]
+	]
+},
+"marketdata": {
+	"columns": ["SECID", "CURRENTVALUE", "LASTCHANGEPRC"], 
+	"data": [
+		["IMOEX", 2135.05, -1.9],
+		["RGBI", 107.29, -1.22]
+	]
+}}
