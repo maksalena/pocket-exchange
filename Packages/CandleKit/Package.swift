@@ -8,7 +8,7 @@ let package = Package(
     products: [
         .library(
             name: "CandleKit",
-            targets: ["CoreKit", "DesignSystem", "Networking"]
+            targets: ["CoreKit", "DesignSystem", "Networking", "Persistence", "MarketData", "TestSupport"]
         )
     ],
     targets: [
@@ -19,8 +19,14 @@ let package = Package(
             dependencies: ["CoreKit"],
             resources: [.copy("Resources/RussianTrustedRootCA.cer")]
         ),
+        .target(name: "Persistence", dependencies: ["CoreKit"]),
+        .target(name: "MarketData", dependencies: ["CoreKit", "Networking", "Persistence"]),
+        /// Deterministic demo data: used by unit tests and by the app in UI-test mode.
+        .target(name: "TestSupport", dependencies: ["CoreKit", "Networking", "Persistence", "MarketData"]),
 
         .testTarget(name: "CoreKitTests", dependencies: ["CoreKit"]),
-        .testTarget(name: "NetworkingTests", dependencies: ["Networking"], resources: [.copy("Fixtures")])
+        .testTarget(name: "NetworkingTests", dependencies: ["Networking"], resources: [.copy("Fixtures")]),
+        .testTarget(name: "PersistenceTests", dependencies: ["Persistence"]),
+        .testTarget(name: "MarketDataTests", dependencies: ["MarketData", "TestSupport"])
     ]
 )
