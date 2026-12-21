@@ -92,6 +92,74 @@ final class CandleUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Ничего не нашлось"].waitForExistence(timeout: 5))
     }
 
+    func testAddPositionFromPortfolioTabWithLotValidation() {
+        launch()
+        app.tabBars.buttons["Портфель"].tap()
+        XCTAssertTrue(app.staticTexts["Портфель пуст"].waitForExistence(timeout: 5))
+        app.buttons["portfolio.add"].tap()
+
+        let search = app.searchFields["picker.search"]
+        XCTAssertTrue(search.waitForExistence(timeout: 5))
+        search.tap()
+        search.typeText("газ")
+        let gazp = app.cells["instrument.GAZP"]
+        XCTAssertTrue(gazp.waitForExistence(timeout: 5))
+        gazp.tap()
+
+        let quantity = app.textFields["form.quantity"]
+        XCTAssertTrue(quantity.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["form.total"].waitForLabel(containing: "Сумма"))
+        XCTAssertEqual(quantity.value as? String, "10")
+        quantity.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 2) + "15")
+        XCTAssertTrue(app.staticTexts["form.issue"].waitForLabel(containing: "кратно лоту"))
+        attach("form-lot-issue")
+        quantity.typeText(XCUIKeyboardKey.delete.rawValue + XCUIKeyboardKey.delete.rawValue + "20")
+        app.buttons["form.save"].tap()
+
+        XCTAssertTrue(app.cells["position.GAZP"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.descendants(matching: .any)["portfolio.value"].exists || app.cells.element(boundBy: 0).label.contains("Стоимость портфеля"))
+        attach("portfolio-one-position")
+    }
+
+    func testAddFromDetailThenEditAndDelete() {
+        launch()
+        let sber = app.cells["instrument.SBER"]
+        XCTAssertTrue(sber.waitForExistence(timeout: 5))
+        sber.tap()
+        let add = app.buttons["detail.addToPortfolio"]
+        XCTAssertTrue(add.waitForExistence(timeout: 5))
+        add.tap()
+        XCTAssertTrue(app.buttons["form.save"].waitForExistence(timeout: 5))
+        app.buttons["form.save"].tap()
+        XCTAssertTrue(add.waitForLabel(containing: "Докупить"))
+
+        app.tabBars.buttons["Портфель"].tap()
+        let position = app.cells["position.SBER"]
+        XCTAssertTrue(position.waitForExistence(timeout: 5))
+        position.swipeLeft()
+        app.buttons["Изменить"].tap()
+        let delete = app.buttons["form.delete"]
+        XCTAssertTrue(delete.waitForExistence(timeout: 5))
+        attach("form-edit")
+        delete.tap()
+        XCTAssertTrue(app.staticTexts["Портфель пуст"].waitForExistence(timeout: 5))
+    }
+
+    func testSeededPortfolioCardDismissesByTapOutside() {
+        launch(["-seedPortfolio", "-startTab", "2"])
+        XCTAssertTrue(app.cells["position.SBER"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.cells["position.LKOH"].exists)
+        attach("portfolio-seeded")
+        app.cells["position.SBER"].swipeLeft()
+        app.buttons["Изменить"].tap()
+        let dimming = app.buttons["card.dimming"]
+        XCTAssertTrue(dimming.waitForExistence(timeout: 5))
+        dimming.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.1)).tap()
+        XCTAssertTrue(app.buttons["form.save"].waitForNonExistence(timeout: 5))
+        app.cells["position.SBER"].tap()
+        XCTAssertTrue(app.buttons["detail.addToPortfolio"].waitForLabel(containing: "Докупить"))
+    }
+
     private func attach(_ name: String) {
         let attachment = XCTAttachment(screenshot: app.screenshot())
         attachment.name = name

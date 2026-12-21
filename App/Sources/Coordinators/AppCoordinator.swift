@@ -28,7 +28,14 @@ final class AppCoordinator: Coordinator {
         watchlist.start()
         addChild(watchlist)
 
-        let placeholders: [(String, String)] = [("Портфель", "briefcase"), ("Настройки", "gearshape")]
+        let portfolio = PortfolioCoordinator(dependencies: dependencies, detailRouter: detailRouter)
+        portfolio.start()
+        addChild(portfolio)
+        detailRouter.onAddToPortfolio = { [weak portfolio] instrument, price, presenter in
+            portfolio?.presentForm(.add(instrument, suggestedPrice: price), from: presenter)
+        }
+
+        let placeholders: [(String, String)] = [("Настройки", "gearshape")]
         let others = placeholders.map { title, icon in
             let controller = UIViewController()
             controller.view.backgroundColor = Theme.Color.background
@@ -38,7 +45,7 @@ final class AppCoordinator: Coordinator {
             navigation.tabBarItem = UITabBarItem(title: title, image: UIImage(systemName: icon), selectedImage: nil)
             return navigation
         }
-        tabBarController.viewControllers = [market.navigationController, watchlist.navigationController] + others
+        tabBarController.viewControllers = [market.navigationController, watchlist.navigationController, portfolio.navigationController] + others
         if let index = ProcessInfo.processInfo.arguments.firstIndex(of: "-startTab"),
            let tab = ProcessInfo.processInfo.arguments.dropFirst(index + 1).first.flatMap(Int.init) {
             tabBarController.selectedIndex = tab

@@ -8,7 +8,7 @@ let package = Package(
     products: [
         .library(
             name: "CandleKit",
-            targets: ["CoreKit", "DesignSystem", "Networking", "Persistence", "MarketData", "TestSupport", "CatalogFeature", "WatchlistFeature", "ChartKit", "DetailFeature"]
+            targets: ["CoreKit", "DesignSystem", "Networking", "Persistence", "MarketData", "TestSupport", "CatalogFeature", "WatchlistFeature", "ChartKit", "DetailFeature", "PortfolioFeature"]
         )
     ],
     targets: [
@@ -26,6 +26,7 @@ let package = Package(
         .target(name: "CatalogFeature", dependencies: ["CoreKit", "DesignSystem", "Networking", "MarketData", "Persistence"]),
         .target(name: "ChartKit", dependencies: ["CoreKit", "DesignSystem"]),
         .target(name: "DetailFeature", dependencies: ["CoreKit", "DesignSystem", "ChartKit", "Networking", "MarketData", "Persistence"]),
+        .target(name: "PortfolioFeature", dependencies: ["CoreKit", "DesignSystem", "Networking", "MarketData", "Persistence"]),
         .target(name: "WatchlistFeature", dependencies: ["CoreKit", "DesignSystem", "Networking", "MarketData", "Persistence"]),
 
         .testTarget(name: "CoreKitTests", dependencies: ["CoreKit"]),
@@ -33,6 +34,6 @@ let package = Package(
         .testTarget(name: "PersistenceTests", dependencies: ["Persistence"]),
         .testTarget(name: "MarketDataTests", dependencies: ["MarketData", "TestSupport"]),
         .testTarget(name: "ChartKitTests", dependencies: ["ChartKit"]),
-        .testTarget(name: "FeatureTests", dependencies: ["CatalogFeature", "WatchlistFeature", "DetailFeature", "Persistence", "TestSupport"])
+        .testTarget(name: "FeatureTests", dependencies: ["CatalogFeature", "WatchlistFeature", "DetailFeature", "PortfolioFeature", "Persistence", "TestSupport"])
     ]
 )

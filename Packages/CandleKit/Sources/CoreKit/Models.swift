@@ -180,10 +180,12 @@ public struct Position: Hashable, Codable, Sendable, Identifiable {
     public var quantity: Decimal
     public var averagePrice: Decimal
     public let createdAt: Date
+    /// Lot size at the time of purchase (validation when editing). Optional for forward compatibility.
+    public var lotSize: Int?
 
     public init(
         id: UUID = UUID(), secid: String, board: String, shortName: String,
-        quantity: Decimal, averagePrice: Decimal, createdAt: Date = Date()
+        quantity: Decimal, averagePrice: Decimal, createdAt: Date = Date(), lotSize: Int? = nil
     ) {
         self.id = id
         self.secid = secid
@@ -192,6 +194,7 @@ public struct Position: Hashable, Codable, Sendable, Identifiable {
         self.quantity = quantity
         self.averagePrice = averagePrice
         self.createdAt = createdAt
+        self.lotSize = lotSize
     }
 }
 

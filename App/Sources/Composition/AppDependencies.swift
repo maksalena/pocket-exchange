@@ -1,4 +1,5 @@
 import Foundation
+import CoreKit
 import Networking
 import Persistence
 import MarketData
@@ -59,12 +60,19 @@ final class AppDependencies {
                 favorites.toggle(FavoriteItem(secid: seed.secid, board: "TQBR", shortName: seed.short))
             }
         }
+        let portfolio = PortfolioStore(storage: JSONFileStorage(url: nil))
+        if arguments.contains("-seedPortfolio") {
+            for (seed, quantity) in zip(DemoMarketService.seeds.prefix(3), [30, 50, 2]) {
+                let cost = Decimal(price: (seed.price * 95).rounded() / 100)
+                portfolio.add(Position(secid: seed.secid, board: "TQBR", shortName: seed.short, quantity: Decimal(quantity * seed.lot), averagePrice: cost, lotSize: seed.lot))
+            }
+        }
         return AppDependencies(
             isUITesting: true,
             repository: DefaultMarketRepository(service: service, cache: DiskCache(directory: nil)),
             networkStatus: StaticNetworkStatus(isOnline: !arguments.contains("-offline")),
             favorites: favorites,
-            portfolio: PortfolioStore(storage: JSONFileStorage(url: nil)),
+            portfolio: portfolio,
             settings: SettingsStore(defaults: defaults),
             secureStore: InMemorySecureStore()
         )
