@@ -29,6 +29,20 @@ final class MarketCoordinator: TabCoordinator {
             detailRouter.showDetail(for: instrument, in: navigationController)
         }
         let controller = CatalogViewController(viewModel: viewModel)
+
+        let searchViewModel = SearchViewModel(repository: dependencies.repository)
+        searchViewModel.onOpenInstrument = { [weak self] instrument in
+            guard let self else { return }
+            detailRouter.showDetail(for: instrument, in: navigationController)
+        }
+        let results = SearchResultsViewController(viewModel: searchViewModel)
+        let searchController = UISearchController(searchResultsController: results)
+        searchController.searchResultsUpdater = results
+        searchController.obscuresBackgroundDuringPresentation = false
+        searchController.searchBar.placeholder = "Тикер или название"
+        searchController.searchBar.searchTextField.accessibilityIdentifier = "catalog.search"
+        controller.searchController = searchController
+        controller.definesPresentationContext = true
         navigationController.navigationBar.prefersLargeTitles = true
         navigationController.tabBarItem = UITabBarItem(title: "Рынок", image: UIImage(systemName: "chart.line.uptrend.xyaxis"), tag: 0)
         navigationController.setViewControllers([controller], animated: false)

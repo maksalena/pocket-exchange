@@ -73,6 +73,25 @@ final class CandleUITests: XCTestCase {
         XCTAssertTrue(app.cells["instrument.SBER"].waitForExistence(timeout: 5))
     }
 
+    func testSearchFindsInstrumentAndOpensIt() {
+        launch()
+        let field = app.searchFields["catalog.search"]
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.tap()
+        XCTAssertTrue(app.staticTexts["Поиск по бирже"].waitForExistence(timeout: 3))
+        field.typeText("яндекс")
+        let hit = app.cells["search.YDEX"]
+        XCTAssertTrue(hit.waitForExistence(timeout: 5))
+        attach("search-results")
+        hit.tap()
+        XCTAssertTrue(app.staticTexts["detail.price"].waitForLabel(containing: "120,0"))
+
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        field.buttons.firstMatch.tap() // clear
+        field.typeText("zzzz")
+        XCTAssertTrue(app.staticTexts["Ничего не нашлось"].waitForExistence(timeout: 5))
+    }
+
     private func attach(_ name: String) {
         let attachment = XCTAttachment(screenshot: app.screenshot())
         attachment.name = name

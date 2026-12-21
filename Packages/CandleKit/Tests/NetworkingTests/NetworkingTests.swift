@@ -243,6 +243,16 @@ final class LiveMOEXTests: XCTestCase {
         XCTAssertFalse(search.items.isEmpty)
     }
 
+    func testSearchPaginationOnRealExchange() async throws {
+        let service = MOEXService(client: APIClient(http: URLSessionHTTPClient.pinned()))
+        let first = try await service.search(query: "ПАО", start: 0, limit: 20)
+        XCTAssertEqual(first.items.count, 20)
+        XCTAssertTrue(first.hasMore)
+        let second = try await service.search(query: "ПАО", start: first.nextStart, limit: 20)
+        XCTAssertFalse(second.items.isEmpty)
+        XCTAssertTrue(Set(first.items.map(\.id)).isDisjoint(with: second.items.map(\.id)))
+    }
+
     func testWrongAnchorIsRejected() async throws {
         // Pin to an unrelated certificate: the handshake must fail instead of silently trusting.
         let client = URLSessionHTTPClient.pinned(evaluator: TrustEvaluator(anchors: []))
