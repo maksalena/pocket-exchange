@@ -38,6 +38,7 @@ public final class URLSessionHTTPClient: HTTPClient {
                         if pinning?.consumeRejection(taskIdentifier: identifier) == true {
                             continuation.resume(throwing: NetworkError.untrustedServer)
                         } else {
+                            networkLog.error("Request failed: \((error as NSError).domain, privacy: .public) \((error as NSError).code, privacy: .public) \((error as NSError).userInfo.description, privacy: .private)")
                             continuation.resume(throwing: error)
                         }
                         return

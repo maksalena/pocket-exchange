@@ -45,6 +45,14 @@ targets:
         CFBundleLocalizations: [ru]
         LSRequiresIPhoneOS: true
         ITSAppUsesNonExemptEncryption: false
+        # moex.com is signed by the Russian Trusted Root CA, which iOS does not ship.
+        # ATS would reject it before our delegate runs; the exception hands evaluation to
+        # PinningSessionDelegate, which trusts ONLY the bundled, fingerprint-checked root. HTTPS only.
+        NSAppTransportSecurity:
+          NSExceptionDomains:
+            moex.com:
+              NSIncludesSubdomains: true
+              NSExceptionAllowsInsecureHTTPLoads: true
         NSFaceIDUsageDescription: Face ID используется для быстрого входа в приложение.
         UILaunchScreen:
           UIColorName: LaunchBackground

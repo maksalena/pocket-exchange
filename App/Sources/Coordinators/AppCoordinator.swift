@@ -10,6 +10,7 @@ final class AppCoordinator: Coordinator {
     private let scene: UIWindowScene
     private let dependencies: AppDependencies
     private let tabBarController = UITabBarController()
+    private lazy var detailRouter = DetailRouter(dependencies: dependencies)
 
     init(window: UIWindow, scene: UIWindowScene, dependencies: AppDependencies) {
         self.window = window
@@ -18,13 +19,12 @@ final class AppCoordinator: Coordinator {
     }
 
     func start() {
-        let tabs: [(String, String)] = [
-            ("Рынок", "chart.line.uptrend.xyaxis"),
-            ("Избранное", "star"),
-            ("Портфель", "briefcase"),
-            ("Настройки", "gearshape"),
-        ]
-        tabBarController.viewControllers = tabs.map { title, icon in
+        let market = MarketCoordinator(dependencies: dependencies, detailRouter: detailRouter)
+        market.start()
+        addChild(market)
+
+        let placeholders: [(String, String)] = [("Избранное", "star"), ("Портфель", "briefcase"), ("Настройки", "gearshape")]
+        let others = placeholders.map { title, icon in
             let controller = UIViewController()
             controller.view.backgroundColor = Theme.Color.background
             controller.title = title
@@ -33,7 +33,8 @@ final class AppCoordinator: Coordinator {
             navigation.tabBarItem = UITabBarItem(title: title, image: UIImage(systemName: icon), selectedImage: nil)
             return navigation
         }
-        window.rootViewController = tabBarController
+        tabBarController.viewControllers = [market.navigationController] + others
+        window.rootViewController = RootViewController(content: tabBarController, networkStatus: dependencies.networkStatus)
         window.tintColor = Theme.Color.accent
         window.makeKeyAndVisible()
     }

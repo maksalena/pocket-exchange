@@ -1,15 +1,66 @@
 import Foundation
+import Networking
+import Persistence
+import MarketData
+import TestSupport
 
 /// Composition root: creates every service once and hands protocols to coordinators.
 @MainActor
 final class AppDependencies {
     let isUITesting: Bool
+    let repository: MarketRepository
+    let networkStatus: NetworkStatusProviding
+    let favorites: FavoritesStore
+    let portfolio: PortfolioStore
+    let settings: SettingsStore
+    let secureStore: SecureStore
 
-    private init(isUITesting: Bool) {
+    private init(
+        isUITesting: Bool, repository: MarketRepository, networkStatus: NetworkStatusProviding,
+        favorites: FavoritesStore, portfolio: PortfolioStore, settings: SettingsStore, secureStore: SecureStore
+    ) {
         self.isUITesting = isUITesting
+        self.repository = repository
+        self.networkStatus = networkStatus
+        self.favorites = favorites
+        self.portfolio = portfolio
+        self.settings = settings
+        self.secureStore = secureStore
     }
 
     static func make(arguments: [String]) -> AppDependencies {
-        AppDependencies(isUITesting: arguments.contains("-uiTesting"))
+        arguments.contains("-uiTesting") ? uiTesting(arguments: arguments) : live()
+    }
+
+    /// Real exchange, disk cache, Keychain.
+    private static func live() -> AppDependencies {
+        let client = APIClient(http: URLSessionHTTPClient.pinned())
+        let repository = DefaultMarketRepository(service: MOEXService(client: client), cache: .appDefault())
+        return AppDependencies(
+            isUITesting: false,
+            repository: repository,
+            networkStatus: NetworkMonitor(),
+            favorites: FavoritesStore(storage: .appSupport("favorites.json")),
+            portfolio: PortfolioStore(storage: .appSupport("portfolio.json")),
+            settings: SettingsStore(defaults: .standard),
+            secureStore: KeychainStore()
+        )
+    }
+
+    /// Deterministic demo data, nothing persisted between launches.
+    private static func uiTesting(arguments: [String]) -> AppDependencies {
+        let service = DemoMarketService(liveTicks: arguments.contains("-liveTicks"))
+        if arguments.contains("-offline") { service.failure = .offline }
+        let defaults = UserDefaults(suiteName: "uitests")!
+        defaults.removePersistentDomain(forName: "uitests")
+        return AppDependencies(
+            isUITesting: true,
+            repository: DefaultMarketRepository(service: service, cache: DiskCache(directory: nil)),
+            networkStatus: StaticNetworkStatus(isOnline: !arguments.contains("-offline")),
+            favorites: FavoritesStore(storage: JSONFileStorage(url: nil)),
+            portfolio: PortfolioStore(storage: JSONFileStorage(url: nil)),
+            settings: SettingsStore(defaults: defaults),
+            secureStore: InMemorySecureStore()
+        )
     }
 }

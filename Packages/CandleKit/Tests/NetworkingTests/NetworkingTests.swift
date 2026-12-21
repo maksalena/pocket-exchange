@@ -82,6 +82,11 @@ final class EndpointTests: XCTestCase {
         XCTAssertTrue(items.contains(URLQueryItem(name: "securities", value: "SBER,GAZP")))
     }
 
+    func testBaseURLIsHTTPS() {
+        // The ATS exception for moex.com must never be used for plain HTTP.
+        XCTAssertEqual(APIClient.defaultBaseURL.scheme, "https")
+    }
+
     func testSearchEndpointEncodesCyrillic() {
         let url = MOEXService.searchEndpoint(query: "сбер", start: 20, limit: 20).url(base: APIClient.defaultBaseURL)
         XCTAssertTrue(url.absoluteString.contains("q=%D1%81%D0%B1%D0%B5%D1%80"))

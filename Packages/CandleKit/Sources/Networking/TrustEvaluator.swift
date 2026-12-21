@@ -1,6 +1,9 @@
 import Foundation
 import Security
 import CryptoKit
+import os
+
+let networkLog = Logger(subsystem: "com.candle.app", category: "network")
 
 /// Certificate pinning for MOEX hosts.
 ///
@@ -23,7 +26,10 @@ public final class TrustEvaluator: Sendable {
         guard let url = Bundle.module.url(forResource: "RussianTrustedRootCA", withExtension: "cer"),
               let data = try? Data(contentsOf: url),
               sha256Hex(data) == pinnedRootSHA256,
-              let certificate = SecCertificateCreateWithData(nil, data as CFData) else { return nil }
+              let certificate = SecCertificateCreateWithData(nil, data as CFData) else {
+            networkLog.fault("Pinned root certificate is missing or altered")
+            return nil
+        }
         return TrustEvaluator(anchors: [certificate])
     }
 
@@ -42,7 +48,11 @@ public final class TrustEvaluator: Sendable {
         SecTrustSetAnchorCertificates(trust, anchors as CFArray)
         SecTrustSetAnchorCertificatesOnly(trust, true)
         var error: CFError?
-        return SecTrustEvaluateWithError(trust, &error)
+        let trusted = SecTrustEvaluateWithError(trust, &error)
+        if !trusted {
+            networkLog.error("Pinning rejected \(host, privacy: .public): \(error.map { String(describing: $0) } ?? "unknown", privacy: .public)")
+        }
+        return trusted
     }
 }
 
