@@ -13,6 +13,9 @@ final class AllocationBarView: UIView {
         super.init(frame: frame)
         heightAnchor.constraint(equalToConstant: 10).isActive = true
         isAccessibilityElement = false
+        registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (view: AllocationBarView, _: UITraitCollection) in
+            view.setNeedsLayout()
+        }
     }
 
     @available(*, unavailable)
@@ -47,10 +50,6 @@ final class AllocationBarView: UIView {
         CATransaction.commit()
     }
 
-    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
-        super.traitCollectionDidChange(previousTraitCollection)
-        setNeedsLayout()
-    }
 }
 
 /// Top card: total value, all-time and daily result, allocation.

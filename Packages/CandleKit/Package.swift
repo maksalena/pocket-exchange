@@ -8,7 +8,7 @@ let package = Package(
     products: [
         .library(
             name: "CandleKit",
-            targets: ["CoreKit", "DesignSystem", "Networking", "Persistence", "MarketData", "TestSupport", "CatalogFeature", "WatchlistFeature", "ChartKit", "DetailFeature", "PortfolioFeature"]
+            targets: ["CoreKit", "DesignSystem", "Networking", "Persistence", "MarketData", "TestSupport", "CatalogFeature", "WatchlistFeature", "ChartKit", "DetailFeature", "PortfolioFeature", "SecurityKit", "LockFeature", "SettingsFeature"]
         )
     ],
     targets: [
@@ -27,6 +27,9 @@ let package = Package(
         .target(name: "ChartKit", dependencies: ["CoreKit", "DesignSystem"]),
         .target(name: "DetailFeature", dependencies: ["CoreKit", "DesignSystem", "ChartKit", "Networking", "MarketData", "Persistence"]),
         .target(name: "PortfolioFeature", dependencies: ["CoreKit", "DesignSystem", "Networking", "MarketData", "Persistence"]),
+        .target(name: "SecurityKit", dependencies: ["Persistence"]),
+        .target(name: "LockFeature", dependencies: ["CoreKit", "DesignSystem", "SecurityKit"]),
+        .target(name: "SettingsFeature", dependencies: ["CoreKit", "DesignSystem", "Persistence", "SecurityKit"]),
         .target(name: "WatchlistFeature", dependencies: ["CoreKit", "DesignSystem", "Networking", "MarketData", "Persistence"]),
 
         .testTarget(name: "CoreKitTests", dependencies: ["CoreKit"]),
@@ -34,6 +37,7 @@ let package = Package(
         .testTarget(name: "PersistenceTests", dependencies: ["Persistence"]),
         .testTarget(name: "MarketDataTests", dependencies: ["MarketData", "TestSupport"]),
         .testTarget(name: "ChartKitTests", dependencies: ["ChartKit"]),
-        .testTarget(name: "FeatureTests", dependencies: ["CatalogFeature", "WatchlistFeature", "DetailFeature", "PortfolioFeature", "Persistence", "TestSupport"])
+        .testTarget(name: "SecurityKitTests", dependencies: ["SecurityKit", "Persistence"]),
+        .testTarget(name: "FeatureTests", dependencies: ["CatalogFeature", "WatchlistFeature", "DetailFeature", "PortfolioFeature", "LockFeature", "SettingsFeature", "SecurityKit", "Persistence", "TestSupport"])
     ]
 )

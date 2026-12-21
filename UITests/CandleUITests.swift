@@ -160,6 +160,102 @@ final class CandleUITests: XCTestCase {
         XCTAssertTrue(app.buttons["detail.addToPortfolio"].waitForLabel(containing: "Докупить"))
     }
 
+    // MARK: - Security
+
+    private func enterCode(_ code: String) {
+        for digit in code { app.buttons["pin.key.\(digit)"].tap() }
+    }
+
+    func testLockScreenRejectsWrongCodeThenUnlocks() {
+        launch(["-pin", "1234"])
+        XCTAssertTrue(app.staticTexts["pin.title"].waitForLabel(containing: "Введите код"))
+        XCTAssertFalse(app.buttons["pin.cancel"].isHittable)
+        XCTAssertFalse(app.buttons["pin.biometrics"].exists && app.buttons["pin.biometrics"].isHittable)
+        enterCode("0000")
+        XCTAssertTrue(app.staticTexts["pin.message"].waitForLabel(containing: "Осталось попыток: 4"))
+        attach("lock-wrong-code")
+        enterCode("1234")
+        XCTAssertTrue(app.cells["instrument.SBER"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["pin.key.1"].waitForNonExistence(timeout: 3))
+    }
+
+    func testBiometricUnlockAndFallback() {
+        launch(["-pin", "1234", "-biometrics", "success"])
+        XCTAssertTrue(app.cells["instrument.SBER"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["pin.key.1"].waitForNonExistence(timeout: 3))
+
+        app.terminate()
+        launch(["-pin", "1234", "-biometrics", "fail"])
+        let biometrics = app.buttons["pin.biometrics"]
+        XCTAssertTrue(biometrics.waitForExistence(timeout: 5))
+        attach("lock-faceid")
+        biometrics.tap()
+        XCTAssertTrue(app.buttons["pin.key.1"].exists)
+        enterCode("1234")
+        XCTAssertTrue(app.cells["instrument.SBER"].waitForExistence(timeout: 5))
+    }
+
+    func testCreatePasscodeInKeychainAndAutoLockAfterBackground() {
+        launch(["-keychain", "-autoLock", "0"])
+        app.tabBars.buttons["Настройки"].tap()
+        let toggle = app.switches["settings.passcode.switch"]
+        XCTAssertTrue(toggle.waitForExistence(timeout: 5))
+        attach("settings-off")
+        toggle.tap()
+
+        XCTAssertTrue(app.staticTexts["pin.title"].waitForLabel(containing: "Придумайте код"))
+        enterCode("2580")
+        XCTAssertTrue(app.staticTexts["pin.title"].waitForLabel(containing: "Повторите код"))
+        enterCode("1111")
+        XCTAssertTrue(app.staticTexts["pin.message"].waitForLabel(containing: "не совпали"))
+        enterCode("2580")
+        enterCode("2580")
+        XCTAssertTrue(app.cells["settings.changePasscode"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.switches["settings.passcode.switch"].value as? String, "1")
+        XCTAssertTrue(app.cells["settings.autoLock"].exists)
+        attach("settings-on")
+
+        XCUIDevice.shared.press(.home)
+        XCTAssertTrue(app.wait(for: .runningBackground, timeout: 5))
+        app.activate()
+        XCTAssertTrue(app.staticTexts["pin.title"].waitForLabel(containing: "Введите код", timeout: 8))
+        enterCode("2580")
+        XCTAssertTrue(app.cells["settings.changePasscode"].waitForExistence(timeout: 5))
+    }
+
+    func testChangeThenDisablePasscode() {
+        launch(["-pin", "1111", "-startTab", "3"])
+        XCTAssertTrue(app.buttons["pin.key.1"].waitForExistence(timeout: 5))
+        enterCode("1111")
+        let change = app.cells["settings.changePasscode"]
+        XCTAssertTrue(change.waitForExistence(timeout: 5))
+        change.tap()
+        XCTAssertTrue(app.staticTexts["pin.title"].waitForLabel(containing: "текущий"))
+        enterCode("1111")
+        XCTAssertTrue(app.staticTexts["pin.title"].waitForLabel(containing: "Придумайте"))
+        enterCode("2222")
+        enterCode("2222")
+        XCTAssertTrue(app.buttons["pin.key.1"].waitForNonExistence(timeout: 5))
+
+        app.switches["settings.passcode.switch"].tap()
+        XCTAssertTrue(app.staticTexts["pin.title"].waitForLabel(containing: "текущий"))
+        enterCode("1111")
+        XCTAssertTrue(app.staticTexts["pin.message"].waitForLabel(containing: "Неверный код"))
+        enterCode("2222")
+        XCTAssertTrue(app.cells["settings.changePasscode"].waitForNonExistence(timeout: 5))
+        XCTAssertEqual(app.switches["settings.passcode.switch"].value as? String, "0")
+    }
+
+    func testCancelPasscodeCreationKeepsSwitchOff() {
+        launch(["-startTab", "3"])
+        let toggle = app.switches["settings.passcode.switch"]
+        XCTAssertTrue(toggle.waitForExistence(timeout: 5))
+        toggle.tap()
+        app.buttons["pin.cancel"].tap()
+        XCTAssertTrue(app.buttons["pin.cancel"].waitForNonExistence(timeout: 5))
+        XCTAssertEqual(toggle.value as? String, "0")
+    }
+
     private func attach(_ name: String) {
         let attachment = XCTAttachment(screenshot: app.screenshot())
         attachment.name = name

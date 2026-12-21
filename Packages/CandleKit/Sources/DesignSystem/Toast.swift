@@ -1,7 +1,7 @@
 import UIKit
 
 public extension UIViewController {
-    /// Small non-blocking message at the bottom of the screen.
+    /// Small non-blocking message at the top of the screen.
     func showToast(_ message: String, symbol: String = "exclamationmark.circle") {
         let banner = InfoBanner()
         banner.configure(text: message, symbol: symbol)
@@ -15,11 +15,15 @@ public extension UIViewController {
             banner.leadingAnchor.constraint(greaterThanOrEqualTo: view.leadingAnchor, constant: 16),
         ])
         UIAccessibility.post(notification: .announcement, argument: message)
-        UIView.animate(withDuration: 0.25) { banner.alpha = 1 }
-        UIView.animate(withDuration: 0.25, delay: 2.5, options: []) {
-            banner.alpha = 0
+        // Chained so the model alpha stays 1 while visible (accessibility reads the model value).
+        UIView.animate(withDuration: 0.25) {
+            banner.alpha = 1
         } completion: { _ in
-            banner.removeFromSuperview()
+            UIView.animate(withDuration: 0.25, delay: 2.5, options: [.allowUserInteraction]) {
+                banner.alpha = 0
+            } completion: { _ in
+                banner.removeFromSuperview()
+            }
         }
     }
 }
