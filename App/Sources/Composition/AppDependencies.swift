@@ -53,11 +53,17 @@ final class AppDependencies {
         if arguments.contains("-offline") { service.failure = .offline }
         let defaults = UserDefaults(suiteName: "uitests")!
         defaults.removePersistentDomain(forName: "uitests")
+        let favorites = FavoritesStore(storage: JSONFileStorage(url: nil))
+        if arguments.contains("-seedFavorites") {
+            for seed in DemoMarketService.seeds.prefix(4).reversed() {
+                favorites.toggle(FavoriteItem(secid: seed.secid, board: "TQBR", shortName: seed.short))
+            }
+        }
         return AppDependencies(
             isUITesting: true,
             repository: DefaultMarketRepository(service: service, cache: DiskCache(directory: nil)),
             networkStatus: StaticNetworkStatus(isOnline: !arguments.contains("-offline")),
-            favorites: FavoritesStore(storage: JSONFileStorage(url: nil)),
+            favorites: favorites,
             portfolio: PortfolioStore(storage: JSONFileStorage(url: nil)),
             settings: SettingsStore(defaults: defaults),
             secureStore: InMemorySecureStore()

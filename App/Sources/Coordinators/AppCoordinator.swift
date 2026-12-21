@@ -23,7 +23,11 @@ final class AppCoordinator: Coordinator {
         market.start()
         addChild(market)
 
-        let placeholders: [(String, String)] = [("Избранное", "star"), ("Портфель", "briefcase"), ("Настройки", "gearshape")]
+        let watchlist = WatchlistCoordinator(dependencies: dependencies, detailRouter: detailRouter)
+        watchlist.start()
+        addChild(watchlist)
+
+        let placeholders: [(String, String)] = [("Портфель", "briefcase"), ("Настройки", "gearshape")]
         let others = placeholders.map { title, icon in
             let controller = UIViewController()
             controller.view.backgroundColor = Theme.Color.background
@@ -33,7 +37,11 @@ final class AppCoordinator: Coordinator {
             navigation.tabBarItem = UITabBarItem(title: title, image: UIImage(systemName: icon), selectedImage: nil)
             return navigation
         }
-        tabBarController.viewControllers = [market.navigationController] + others
+        tabBarController.viewControllers = [market.navigationController, watchlist.navigationController] + others
+        if let index = ProcessInfo.processInfo.arguments.firstIndex(of: "-startTab"),
+           let tab = ProcessInfo.processInfo.arguments.dropFirst(index + 1).first.flatMap(Int.init) {
+            tabBarController.selectedIndex = tab
+        }
         window.rootViewController = RootViewController(content: tabBarController, networkStatus: dependencies.networkStatus)
         window.tintColor = Theme.Color.accent
         window.makeKeyAndVisible()

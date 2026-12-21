@@ -3,6 +3,7 @@ import Combine
 import CoreKit
 import Networking
 import MarketData
+import Persistence
 
 /// Everything the catalog screen renders, published as one value so the view never sees a half-updated state.
 public struct CatalogViewState: Equatable {
@@ -64,11 +65,44 @@ public final class CatalogViewModel {
     public var onOpenInstrument: ((Instrument) -> Void)?
 
     private let repository: MarketRepository
+    private let favorites: FavoritesStore
     private var raw: [MarketItem] = []
     private var loadTask: Task<Void, Never>?
+    private var poller: LivePoller?
 
-    public init(repository: MarketRepository) {
+    public init(
+        repository: MarketRepository,
+        favorites: FavoritesStore,
+        networkStatus: NetworkStatusProviding? = nil,
+        refreshInterval: @escaping () -> TimeInterval = { 10 }
+    ) {
         self.repository = repository
+        self.favorites = favorites
+        poller = LivePoller(interval: refreshInterval, networkStatus: networkStatus) { [weak self] in
+            await self?.refresh()
+        }
+    }
+
+    /// Live updates while the screen is visible.
+    public func startLive() {
+        poller?.start()
+    }
+
+    public func stopLive() {
+        poller?.stop()
+    }
+
+    public var isLive: Bool { poller?.isRunning ?? false }
+
+    public func isFavorite(secid: String) -> Bool {
+        favorites.contains(secid)
+    }
+
+    /// Returns `true` if the instrument is now in favorites.
+    @discardableResult
+    public func toggleFavorite(secid: String) -> Bool {
+        guard let item = item(secid: secid) else { return false }
+        return favorites.toggle(FavoriteItem(secid: item.instrument.secid, board: item.instrument.board, shortName: item.instrument.shortName))
     }
 
     public func onAppear() {

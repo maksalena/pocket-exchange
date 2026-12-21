@@ -6,14 +6,14 @@ import MarketData
 /// Deterministic offline market. Powers unit tests and the app's `-uiTesting` mode.
 public final class DemoMarketService: MarketDataService, @unchecked Sendable {
     public struct Seed: Sendable {
-        let secid: String
-        let short: String
-        let full: String
-        let price: Double
-        let change: Double
-        let lot: Int
-        let decimals: Int
-        let turnover: Double
+        public let secid: String
+        public let short: String
+        public let full: String
+        public let price: Double
+        public let change: Double
+        public let lot: Int
+        public let decimals: Int
+        public let turnover: Double
     }
 
     public static let seeds: [Seed] = [

@@ -2,6 +2,7 @@ import UIKit
 import Combine
 import CoreKit
 import DesignSystem
+import Persistence
 
 /// "Рынок": horizontal strip of indices + list of shares on a compositional layout with a diffable data source.
 public final class CatalogViewController: UIViewController {
@@ -51,9 +52,15 @@ public final class CatalogViewController: UIViewController {
         bind()
     }
 
+    public override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        viewModel.stopLive()
+    }
+
     public override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         viewModel.onAppear()
+        viewModel.startLive()
         if let selected = collectionView.indexPathsForSelectedItems?.first {
             collectionView.deselectItem(at: selected, animated: animated)
         }
@@ -93,6 +100,9 @@ public final class CatalogViewController: UIViewController {
                 configuration.headerMode = .supplementary
                 configuration.backgroundColor = Theme.Color.background
                 configuration.separatorConfiguration.bottomSeparatorInsets = NSDirectionalEdgeInsets(top: 0, leading: 68, bottom: 0, trailing: 0)
+                configuration.leadingSwipeActionsConfigurationProvider = { [weak self] indexPath in
+                    self?.favoriteSwipe(at: indexPath)
+                }
                 configuration.itemSeparatorHandler = { indexPath, separator in
                     var separator = separator
                     separator.bottomSeparatorInsets.leading = 68
@@ -223,6 +233,20 @@ public final class CatalogViewController: UIViewController {
         navigationItem.rightBarButtonItem = button
     }
 
+    private func favoriteSwipe(at indexPath: IndexPath) -> UISwipeActionsConfiguration? {
+        guard case .share(let secid) = dataSource.itemIdentifier(for: indexPath) else { return nil }
+        let isFavorite = viewModel.isFavorite(secid: secid)
+        let action = UIContextualAction(style: .normal, title: isFavorite ? "Убрать" : "В избранное") { [weak self] _, _, completion in
+            let added = self?.viewModel.toggleFavorite(secid: secid) ?? false
+            Haptics.success()
+            self?.showToast(added ? "Добавлено в избранное" : "Убрано из избранного", symbol: added ? "star.fill" : "star.slash")
+            completion(true)
+        }
+        action.image = UIImage(systemName: isFavorite ? "star.slash.fill" : "star.fill")
+        action.backgroundColor = isFavorite ? Theme.Color.textSecondary : Theme.Color.accent
+        return UISwipeActionsConfiguration(actions: [action])
+    }
+
     private func pullToRefresh() {
         Task { [weak self] in
             await self?.viewModel.refresh()
@@ -243,29 +267,5 @@ extension CatalogViewController: UICollectionViewDelegate {
     public func collectionView(_ collectionView: UICollectionView, shouldSelectItemAt indexPath: IndexPath) -> Bool {
         if case .share = dataSource.itemIdentifier(for: indexPath) { return true }
         return false
-    }
-}
-
-public extension UIViewController {
-    /// Small non-blocking message at the bottom of the screen.
-    func showToast(_ message: String) {
-        let banner = InfoBanner()
-        banner.configure(text: message, symbol: "exclamationmark.circle")
-        banner.alpha = 0
-        banner.accessibilityIdentifier = "toast"
-        view.addSubview(banner)
-        banner.translatesAutoresizingMaskIntoConstraints = false
-        NSLayoutConstraint.activate([
-            banner.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-            banner.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 8),
-            banner.leadingAnchor.constraint(greaterThanOrEqualTo: view.leadingAnchor, constant: 16),
-        ])
-        UIAccessibility.post(notification: .announcement, argument: message)
-        UIView.animate(withDuration: 0.25) { banner.alpha = 1 }
-        UIView.animate(withDuration: 0.25, delay: 2.5, options: []) {
-            banner.alpha = 0
-        } completion: { _ in
-            banner.removeFromSuperview()
-        }
     }
 }

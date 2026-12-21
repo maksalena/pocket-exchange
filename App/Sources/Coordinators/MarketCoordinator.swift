@@ -17,7 +17,13 @@ final class MarketCoordinator: TabCoordinator {
     }
 
     func start() {
-        let viewModel = CatalogViewModel(repository: dependencies.repository)
+        let settings = dependencies.settings
+        let viewModel = CatalogViewModel(
+            repository: dependencies.repository,
+            favorites: dependencies.favorites,
+            networkStatus: dependencies.networkStatus,
+            refreshInterval: { TimeInterval(settings.refreshInterval) }
+        )
         viewModel.onOpenInstrument = { [weak self] instrument in
             guard let self else { return }
             detailRouter.showDetail(for: instrument, in: navigationController)

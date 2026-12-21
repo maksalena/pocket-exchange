@@ -2,6 +2,7 @@ import XCTest
 import CoreKit
 import Networking
 import TestSupport
+import Persistence
 @testable import CatalogFeature
 
 @MainActor
@@ -14,7 +15,7 @@ final class CatalogViewModelTests: XCTestCase {
         let repository = StubMarketRepository()
         repository.sharesResult = .success(Loaded(value: items(), freshness: .live))
         repository.indicesResult = .success(Loaded(value: DemoMarketService.indexSeeds, freshness: .live))
-        let viewModel = CatalogViewModel(repository: repository)
+        let viewModel = CatalogViewModel(repository: repository, favorites: FavoritesStore(storage: JSONFileStorage(url: nil)))
         await viewModel.load()
         XCTAssertEqual(viewModel.state.phase, .content)
         XCTAssertEqual(viewModel.state.items.first?.id, "SBER") // highest turnover
@@ -28,7 +29,7 @@ final class CatalogViewModelTests: XCTestCase {
         repository.cachedSharesResult = Loaded(value: items(), freshness: .cached(savedAt: savedAt))
         repository.sharesResult = .failure(.offline)
         repository.indicesResult = .failure(.offline)
-        let viewModel = CatalogViewModel(repository: repository)
+        let viewModel = CatalogViewModel(repository: repository, favorites: FavoritesStore(storage: JSONFileStorage(url: nil)))
         await viewModel.load()
         XCTAssertEqual(viewModel.state.phase, .content)
         XCTAssertEqual(viewModel.state.freshness, .cached(savedAt: savedAt))
@@ -38,7 +39,7 @@ final class CatalogViewModelTests: XCTestCase {
     func testErrorWithoutDataThenRetry() async throws {
         let repository = StubMarketRepository()
         repository.sharesResult = .failure(.timeout)
-        let viewModel = CatalogViewModel(repository: repository)
+        let viewModel = CatalogViewModel(repository: repository, favorites: FavoritesStore(storage: JSONFileStorage(url: nil)))
         await viewModel.load()
         XCTAssertEqual(viewModel.state.phase, .error(NetworkError.timeout.userMessage))
 
@@ -51,7 +52,7 @@ final class CatalogViewModelTests: XCTestCase {
     func testSorting() async {
         let repository = StubMarketRepository()
         repository.sharesResult = .success(Loaded(value: items(), freshness: .live))
-        let viewModel = CatalogViewModel(repository: repository)
+        let viewModel = CatalogViewModel(repository: repository, favorites: FavoritesStore(storage: JSONFileStorage(url: nil)))
         await viewModel.load()
 
         viewModel.setSort(.gainers)
@@ -68,7 +69,7 @@ final class CatalogViewModelTests: XCTestCase {
     func testSelectEmitsInstrument() async {
         let repository = StubMarketRepository()
         repository.sharesResult = .success(Loaded(value: items(), freshness: .live))
-        let viewModel = CatalogViewModel(repository: repository)
+        let viewModel = CatalogViewModel(repository: repository, favorites: FavoritesStore(storage: JSONFileStorage(url: nil)))
         await viewModel.load()
         var opened: Instrument?
         viewModel.onOpenInstrument = { opened = $0 }
@@ -81,7 +82,7 @@ final class CatalogViewModelTests: XCTestCase {
     func testRefreshFailureKeepsDataAndReportsToast() async {
         let repository = StubMarketRepository()
         repository.sharesResult = .success(Loaded(value: items(), freshness: .live))
-        let viewModel = CatalogViewModel(repository: repository)
+        let viewModel = CatalogViewModel(repository: repository, favorites: FavoritesStore(storage: JSONFileStorage(url: nil)))
         await viewModel.load()
         repository.sharesResult = .failure(.server(status: 503))
         await viewModel.refresh()
@@ -91,10 +92,41 @@ final class CatalogViewModelTests: XCTestCase {
         XCTAssertNil(viewModel.state.transientError)
     }
 
+    func testToggleFavoriteFromCatalog() async {
+        let repository = StubMarketRepository()
+        repository.sharesResult = .success(Loaded(value: items(), freshness: .live))
+        let favorites = FavoritesStore(storage: JSONFileStorage(url: nil))
+        let viewModel = CatalogViewModel(repository: repository, favorites: favorites)
+        await viewModel.load()
+        XCTAssertFalse(viewModel.isFavorite(secid: "SBER"))
+        XCTAssertTrue(viewModel.toggleFavorite(secid: "SBER"))
+        XCTAssertEqual(favorites.items.first?.shortName, "Сбербанк")
+        XCTAssertTrue(viewModel.isFavorite(secid: "SBER"))
+        XCTAssertFalse(viewModel.toggleFavorite(secid: "SBER"))
+        XCTAssertFalse(viewModel.toggleFavorite(secid: "NOPE"))
+    }
+
+    func testLivePollingRefreshesWhileStarted() async throws {
+        let repository = StubMarketRepository()
+        repository.sharesResult = .success(Loaded(value: items(), freshness: .live))
+        let viewModel = CatalogViewModel(
+            repository: repository, favorites: FavoritesStore(storage: JSONFileStorage(url: nil)),
+            refreshInterval: { 0.05 }
+        )
+        await viewModel.load()
+        viewModel.startLive()
+        XCTAssertTrue(viewModel.isLive)
+        try await waitUntil { repository.calls.filter { $0 == "shares" }.count >= 3 }
+        viewModel.stopLive()
+        let count = repository.calls.filter { $0 == "shares" }.count
+        try await Task.sleep(nanoseconds: 200_000_000)
+        XCTAssertEqual(repository.calls.filter { $0 == "shares" }.count, count)
+    }
+
     func testOnAppearLoadsOnlyOnce() async throws {
         let repository = StubMarketRepository()
         repository.sharesResult = .success(Loaded(value: items(), freshness: .live))
-        let viewModel = CatalogViewModel(repository: repository)
+        let viewModel = CatalogViewModel(repository: repository, favorites: FavoritesStore(storage: JSONFileStorage(url: nil)))
         viewModel.onAppear()
         viewModel.onAppear()
         try await waitUntil { viewModel.state.phase == .content }
