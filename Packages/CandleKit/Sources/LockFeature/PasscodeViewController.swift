@@ -24,7 +24,7 @@ public final class PasscodeViewController: UIViewController {
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
-    public override func viewDidLoad() {
+    override public func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = Theme.Color.background
         view.accessibilityIdentifier = "pin.screen"
@@ -95,7 +95,7 @@ public final class PasscodeViewController: UIViewController {
             .store(in: &cancellables)
     }
 
-    public override func viewDidAppear(_ animated: Bool) {
+    override public func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
         lockoutTimer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.viewModel.refreshLockout() }
@@ -103,7 +103,7 @@ public final class PasscodeViewController: UIViewController {
         Task { await viewModel.onAppear() }
     }
 
-    public override func viewWillDisappear(_ animated: Bool) {
+    override public func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
         lockoutTimer?.invalidate()
         lockoutTimer = nil
@@ -157,7 +157,6 @@ final class PasscodeDotsView: UIView {
         update()
     }
 
-
     private func update() {
         let color = Theme.Color.textPrimary.resolvedColor(with: traitCollection).cgColor
         for (index, shape) in shapes.enumerated() {
@@ -205,9 +204,9 @@ final class KeypadView: UIView {
         let grid = UIStackView()
         grid.axis = .vertical
         grid.spacing = 14
-        let rows: [[Int?]] = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
+        let rows: [[Int]] = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
         for row in rows {
-            grid.addArrangedSubview(makeRow(row.map { digitKey($0!) }))
+            grid.addArrangedSubview(makeRow(row.map { digitKey($0) }))
         }
         biometricButton.configuration?.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(pointSize: 28)
         biometricButton.accessibilityIdentifier = "pin.biometrics"

@@ -45,7 +45,7 @@ public final class StateView: UIView {
     private let button = UIButton(configuration: .tinted())
     private var action: (() -> Void)?
 
-    public override init(frame: CGRect) {
+    override public init(frame: CGRect) {
         super.init(frame: frame)
         imageView.tintColor = Theme.Color.textTertiary
         imageView.contentMode = .scaleAspectFit
@@ -111,7 +111,7 @@ public final class StateView: UIView {
 public final class ShimmerView: UIView {
     private let gradient = CAGradientLayer()
 
-    public override init(frame: CGRect) {
+    override public init(frame: CGRect) {
         super.init(frame: frame)
         backgroundColor = Theme.Color.skeleton
         layer.cornerRadius = 4
@@ -134,12 +134,12 @@ public final class ShimmerView: UIView {
         gradient.colors = [UIColor.clear.cgColor, highlight.cgColor, UIColor.clear.cgColor]
     }
 
-    public override func layoutSubviews() {
+    override public func layoutSubviews() {
         super.layoutSubviews()
         gradient.frame = bounds.insetBy(dx: -bounds.width, dy: 0)
     }
 
-    public override func didMoveToWindow() {
+    override public func didMoveToWindow() {
         super.didMoveToWindow()
         guard window != nil, !UIAccessibility.isReduceMotionEnabled else {
             gradient.removeAllAnimations()
@@ -159,7 +159,7 @@ public final class InfoBanner: UIView {
     private let label = UILabel()
     private let icon = UIImageView()
 
-    public override init(frame: CGRect) {
+    override public init(frame: CGRect) {
         super.init(frame: frame)
         backgroundColor = Theme.Color.textPrimary
         layer.cornerRadius = 14

@@ -55,7 +55,11 @@ public final class PasscodeViewModel {
             self.biometrics = nil
         }
         step = purpose == .create ? .enterNew : .verifyCurrent
-        state = State(title: "", message: nil, isError: false, filled: 0, isInputEnabled: true, biometricSymbol: nil, canCancel: purpose != .unlock(allowBiometrics: true) && purpose != .unlock(allowBiometrics: false))
+        let isUnlock = purpose == .unlock(allowBiometrics: true) || purpose == .unlock(allowBiometrics: false)
+        state = State(
+            title: "", message: nil, isError: false, filled: 0,
+            isInputEnabled: true, biometricSymbol: nil, canCancel: !isUnlock
+        )
         render(message: nil)
         refreshLockout()
     }

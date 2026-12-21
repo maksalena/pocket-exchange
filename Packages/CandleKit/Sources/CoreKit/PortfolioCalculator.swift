@@ -31,9 +31,17 @@ public struct PortfolioSummary: Equatable, Sendable {
 
 /// Pure money math in `Decimal` — no floating point drift in sums shown to the user.
 public enum PortfolioCalculator {
+    private struct RawValuation {
+        let position: Position
+        let price: Decimal?
+        let value: Decimal
+        let cost: Decimal
+        let day: Decimal
+    }
+
     public static func summarize(_ positions: [Position], quotes: [String: Quote]) -> PortfolioSummary {
         guard !positions.isEmpty else { return .empty }
-        let raw = positions.map { position -> (Position, Decimal?, Decimal, Decimal, Decimal) in
+        let raw = positions.map { position -> RawValuation in
             let quote = quotes[position.secid]
             let price = quote?.price.map(Decimal.init(price:))
             let value = position.quantity * (price ?? position.averagePrice)
@@ -42,16 +50,17 @@ public enum PortfolioCalculator {
             if let last = quote?.last, let previous = quote?.previousClose {
                 day = position.quantity * (Decimal(price: last) - Decimal(price: previous))
             }
-            return (position, price, value, cost, day)
+            return RawValuation(position: position, price: price, value: value, cost: cost, day: day)
         }
-        let totalValue = raw.reduce(Decimal(0)) { $0 + $1.2 }
-        let totalCost = raw.reduce(Decimal(0)) { $0 + $1.3 }
-        let totalDay = raw.reduce(Decimal(0)) { $0 + $1.4 }
+        let totalValue = raw.reduce(Decimal(0)) { $0 + $1.value }
+        let totalCost = raw.reduce(Decimal(0)) { $0 + $1.cost }
+        let totalDay = raw.reduce(Decimal(0)) { $0 + $1.day }
 
-        let valuations = raw.map { position, price, value, cost, day in
-            PositionValuation(
-                position: position,
-                price: price,
+        let valuations = raw.map { item in
+            let (value, cost, day) = (item.value, item.cost, item.day)
+            return PositionValuation(
+                position: item.position,
+                price: item.price,
                 marketValue: round(value),
                 cost: round(cost),
                 profit: round(value - cost),

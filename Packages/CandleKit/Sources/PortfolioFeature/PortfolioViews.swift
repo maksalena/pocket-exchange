@@ -104,7 +104,8 @@ final class PortfolioSummaryCell: UICollectionViewCell {
         bar.configure(weights: entries.map { CGFloat(NSDecimalNumber(decimal: $0.1).doubleValue) })
         legend.arrangedSubviews.forEach { $0.removeFromSuperview() }
         for (index, entry) in entries.enumerated() {
-            legend.addArrangedSubview(Self.legendRow(name: entry.0, weight: entry.1, color: AllocationBarView.palette[min(index, AllocationBarView.palette.count - 1)]))
+            let color = AllocationBarView.palette[min(index, AllocationBarView.palette.count - 1)]
+            legend.addArrangedSubview(Self.legendRow(name: entry.0, weight: entry.1, color: color))
         }
         isAccessibilityElement = true
         accessibilityLabel = "Стоимость портфеля \(Format.money(summary.value))"

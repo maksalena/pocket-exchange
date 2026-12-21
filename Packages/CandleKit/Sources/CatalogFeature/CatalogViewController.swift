@@ -42,7 +42,7 @@ public final class CatalogViewController: UIViewController {
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
-    public override func viewDidLoad() {
+    override public func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = Theme.Color.background
         configureCollectionView()
@@ -52,12 +52,12 @@ public final class CatalogViewController: UIViewController {
         bind()
     }
 
-    public override func viewWillDisappear(_ animated: Bool) {
+    override public func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
         viewModel.stopLive()
     }
 
-    public override func viewWillAppear(_ animated: Bool) {
+    override public func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         viewModel.onAppear()
         viewModel.startLive()
@@ -103,7 +103,7 @@ public final class CatalogViewController: UIViewController {
                 configuration.leadingSwipeActionsConfigurationProvider = { [weak self] indexPath in
                     self?.favoriteSwipe(at: indexPath)
                 }
-                configuration.itemSeparatorHandler = { indexPath, separator in
+                configuration.itemSeparatorHandler = { _, separator in
                     var separator = separator
                     separator.bottomSeparatorInsets.leading = 68
                     return separator

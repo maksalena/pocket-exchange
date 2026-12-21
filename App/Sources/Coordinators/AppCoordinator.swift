@@ -44,7 +44,10 @@ final class AppCoordinator: Coordinator {
         settings.start()
         addChild(settings)
 
-        tabBarController.viewControllers = [market.navigationController, watchlist.navigationController, portfolio.navigationController, settings.navigationController]
+        tabBarController.viewControllers = [
+            market.navigationController, watchlist.navigationController,
+            portfolio.navigationController, settings.navigationController,
+        ]
         if let index = ProcessInfo.processInfo.arguments.firstIndex(of: "-startTab"),
            let tab = ProcessInfo.processInfo.arguments.dropFirst(index + 1).first.flatMap(Int.init) {
             tabBarController.selectedIndex = tab

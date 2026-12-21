@@ -9,7 +9,7 @@ import UIKit
 public final class CardTransitioningDelegate: NSObject, UIViewControllerTransitioningDelegate {
     fileprivate let interaction = CardDismissInteraction()
 
-    public override init() {
+    override public init() {
         super.init()
     }
 
@@ -24,11 +24,15 @@ public final class CardTransitioningDelegate: NSObject, UIViewControllerTransiti
 
     nonisolated(unsafe) private static var associationKey: UInt8 = 0
 
-    public func presentationController(forPresented presented: UIViewController, presenting: UIViewController?, source: UIViewController) -> UIPresentationController? {
+    public func presentationController(
+        forPresented presented: UIViewController, presenting: UIViewController?, source: UIViewController
+    ) -> UIPresentationController? {
         CardPresentationController(presentedViewController: presented, presenting: presenting, interaction: interaction)
     }
 
-    public func animationController(forPresented presented: UIViewController, presenting: UIViewController, source: UIViewController) -> UIViewControllerAnimatedTransitioning? {
+    public func animationController(
+        forPresented presented: UIViewController, presenting: UIViewController, source: UIViewController
+    ) -> UIViewControllerAnimatedTransitioning? {
         CardAnimator(isPresenting: true)
     }
 
@@ -114,7 +118,10 @@ final class CardPresentationController: UIPresentationController {
         dimmingView.accessibilityTraits = .button
         dimmingView.accessibilityIdentifier = "card.dimming"
         dimmingView.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(dimmingTapped)))
-        NotificationCenter.default.addObserver(self, selector: #selector(keyboardWillChange), name: UIResponder.keyboardWillChangeFrameNotification, object: nil)
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(keyboardWillChange),
+            name: UIResponder.keyboardWillChangeFrameNotification, object: nil
+        )
         NotificationCenter.default.addObserver(self, selector: #selector(keyboardWillHide), name: UIResponder.keyboardWillHideNotification, object: nil)
     }
 
@@ -134,7 +141,7 @@ final class CardPresentationController: UIPresentationController {
         dimmingView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         container.insertSubview(dimmingView, at: 0)
 
-        let view = presentedViewController.view!
+        guard let view = presentedViewController.view else { return }
         view.layer.cornerRadius = 20
         view.layer.cornerCurve = .continuous
         view.layer.maskedCorners = [.layerMinXMinYCorner, .layerMaxXMinYCorner]

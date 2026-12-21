@@ -26,7 +26,7 @@ public final class WatchlistViewController: UIViewController {
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
-    public override func viewDidLoad() {
+    override public func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = Theme.Color.background
         configureCollectionView()
@@ -35,7 +35,7 @@ public final class WatchlistViewController: UIViewController {
         bind()
     }
 
-    public override func viewWillAppear(_ animated: Bool) {
+    override public func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         viewModel.startLive()
         if let selected = collectionView.indexPathsForSelectedItems?.first {
@@ -43,13 +43,13 @@ public final class WatchlistViewController: UIViewController {
         }
     }
 
-    public override func viewWillDisappear(_ animated: Bool) {
+    override public func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
         viewModel.stopLive()
         if isEditing { setEditing(false, animated: false) }
     }
 
-    public override func setEditing(_ editing: Bool, animated: Bool) {
+    override public func setEditing(_ editing: Bool, animated: Bool) {
         super.setEditing(editing, animated: animated)
         collectionView.isEditing = editing
     }

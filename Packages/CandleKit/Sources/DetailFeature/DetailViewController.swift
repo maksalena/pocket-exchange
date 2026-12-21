@@ -43,7 +43,7 @@ public final class DetailViewController: UIViewController {
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
-    public override func viewDidLoad() {
+    override public func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = Theme.Color.background
         navigationItem.rightBarButtonItem = favoriteButton
@@ -51,12 +51,12 @@ public final class DetailViewController: UIViewController {
         bind()
     }
 
-    public override func viewWillAppear(_ animated: Bool) {
+    override public func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         viewModel.onAppear()
     }
 
-    public override func viewWillDisappear(_ animated: Bool) {
+    override public func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
         viewModel.onDisappear()
     }
@@ -205,7 +205,8 @@ public final class DetailViewController: UIViewController {
 
         if let holding = state.holding {
             holdingLabel.isHidden = false
-            var text = "В портфеле: \(Format.quantity(holding.quantity)) шт. · средняя цена \(Format.money(holding.averagePrice, decimals: instrument.decimals))"
+            let average = Format.money(holding.averagePrice, decimals: instrument.decimals)
+            var text = "В портфеле: \(Format.quantity(holding.quantity)) шт. · средняя цена \(average)"
             if let price = state.item?.quote.price {
                 let profit = (Decimal(price: price) - holding.averagePrice) * holding.quantity
                 text += "\nРезультат: \(Format.signedMoney(profit))"

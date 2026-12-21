@@ -26,7 +26,7 @@ public final class PositionFormViewController: UIViewController {
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
-    public override func viewDidLoad() {
+    override public func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = Theme.Color.background
         view.accessibilityIdentifier = "form.view"
@@ -81,14 +81,18 @@ public final class PositionFormViewController: UIViewController {
             .store(in: &cancellables)
     }
 
-    public override func viewDidAppear(_ animated: Bool) {
+    override public func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
         quantityField.becomeFirstResponder()
     }
 
-    public override func viewDidLayoutSubviews() {
+    override public func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
-        let height = content.systemLayoutSizeFitting(CGSize(width: view.bounds.width - 32, height: 0), withHorizontalFittingPriority: .required, verticalFittingPriority: .fittingSizeLevel).height
+        let height = content.systemLayoutSizeFitting(
+            CGSize(width: view.bounds.width - 32, height: 0),
+            withHorizontalFittingPriority: .required,
+            verticalFittingPriority: .fittingSizeLevel
+        ).height
         let wanted = CGSize(width: view.bounds.width, height: height + Theme.Spacing.xl + Theme.Spacing.l)
         if abs(preferredContentSize.height - wanted.height) > 0.5 { preferredContentSize = wanted }
     }

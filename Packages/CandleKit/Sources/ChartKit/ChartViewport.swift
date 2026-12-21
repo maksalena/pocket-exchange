@@ -128,7 +128,7 @@ public struct ChartScale: Equatable, Sendable {
     }
 
     public static func niceTicks(min low: Double, max high: Double, count: Int) -> [Double] {
-        guard high > low, count > 0 else { return [] }
+        guard high > low, count >= 1 else { return [] }
         let rough = (high - low) / Double(count)
         let magnitude = pow(10, floor(log10(rough)))
         let normalized = rough / magnitude

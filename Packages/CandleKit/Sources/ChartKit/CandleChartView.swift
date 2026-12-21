@@ -46,7 +46,7 @@ public final class CandleChartView: UIView {
     private var pinchStartViewport: ChartViewport?
     private var panStartViewport: ChartViewport?
 
-    public override init(frame: CGRect) {
+    override public init(frame: CGRect) {
         super.init(frame: frame)
         setUpLayers()
         setUpGestures()
@@ -158,7 +158,7 @@ public final class CandleChartView: UIView {
         bounds.inset(by: plotInsets).inset(by: UIEdgeInsets(top: 0, left: 0, bottom: 0, right: axisWidth))
     }
 
-    public override func layoutSubviews() {
+    override public func layoutSubviews() {
         super.layoutSubviews()
         [gridLayer, upWicks, downWicks, upBodies, downBodies, lineLayer, fillLayer, fillMask, lastPriceLine, crosshairLayer].forEach {
             $0.frame = bounds
@@ -267,12 +267,16 @@ public final class CandleChartView: UIView {
         let path = CGMutablePath()
         for (offset, index) in scale.range.enumerated() {
             let point = CGPoint(x: scale.x(index), y: scale.y(candles[index].close))
-            offset == 0 ? path.move(to: point) : path.addLine(to: point)
+            if offset == 0 {
+                path.move(to: point)
+            } else {
+                path.addLine(to: point)
+            }
         }
         lineLayer.path = path
         lineLayer.strokeColor = color.cgColor
 
-        let fill = path.mutableCopy()!
+        guard let fill = path.mutableCopy() else { return }
         fill.addLine(to: CGPoint(x: scale.x(scale.range.upperBound - 1), y: scale.rect.maxY))
         fill.addLine(to: CGPoint(x: scale.x(scale.range.lowerBound), y: scale.rect.maxY))
         fill.closeSubpath()
@@ -406,13 +410,14 @@ public final class CandleChartView: UIView {
         let low = candles.map(\.low).min() ?? last.low
         let high = candles.map(\.high).max() ?? last.high
         accessibilityLabel = "График цены"
-        accessibilityValue = "Изменение \(Format.percent(change)). Минимум \(Format.price(low, decimals: decimals)), максимум \(Format.price(high, decimals: decimals))"
+        accessibilityValue = "Изменение \(Format.percent(change)). "
+            + "Минимум \(Format.price(low, decimals: decimals)), максимум \(Format.price(high, decimals: decimals))"
     }
 }
 
 extension CandleChartView: UIGestureRecognizerDelegate {
     /// Horizontal pans scroll the chart only when zoomed in; vertical pans go to the enclosing scroll view.
-    public override func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
+    override public func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
         guard let pan = gestureRecognizer as? UIPanGestureRecognizer, pan.maximumNumberOfTouches == 1 else { return true }
         let velocity = pan.velocity(in: self)
         return viewport.isZoomed && abs(velocity.x) > abs(velocity.y)

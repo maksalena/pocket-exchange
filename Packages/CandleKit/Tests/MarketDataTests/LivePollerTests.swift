@@ -10,7 +10,7 @@ final class LivePollerTests: XCTestCase {
 
     func testTicksWhileRunningAndStopsAfterStop() async {
         var ticks = 0
-        let poller = LivePoller(interval: { 0.03 }, networkStatus: nil) { ticks += 1 }
+        let poller = LivePoller(interval: { 0.03 }, networkStatus: nil, action: { ticks += 1 })
         poller.start()
         await wait(0.2)
         XCTAssertGreaterThanOrEqual(ticks, 3)
@@ -23,7 +23,7 @@ final class LivePollerTests: XCTestCase {
 
     func testImmediateStart() async {
         var ticks = 0
-        let poller = LivePoller(interval: { 10 }, networkStatus: nil) { ticks += 1 }
+        let poller = LivePoller(interval: { 10 }, networkStatus: nil, action: { ticks += 1 })
         poller.start(immediately: true)
         await wait(0.05)
         XCTAssertEqual(ticks, 1)
@@ -33,7 +33,7 @@ final class LivePollerTests: XCTestCase {
     func testPausesOfflineAndRefreshesImmediatelyOnReconnect() async {
         var ticks = 0
         let status = StaticNetworkStatus(isOnline: false)
-        let poller = LivePoller(interval: { 0.03 }, networkStatus: status) { ticks += 1 }
+        let poller = LivePoller(interval: { 0.03 }, networkStatus: status, action: { ticks += 1 })
         poller.start()
         await wait(0.15)
         XCTAssertEqual(ticks, 0)
@@ -50,7 +50,7 @@ final class LivePollerTests: XCTestCase {
     func testPausesInBackground() async {
         var ticks = 0
         let center = NotificationCenter()
-        let poller = LivePoller(interval: { 0.03 }, networkStatus: nil, notificationCenter: center) { ticks += 1 }
+        let poller = LivePoller(interval: { 0.03 }, networkStatus: nil, notificationCenter: center, action: { ticks += 1 })
         poller.start()
         center.post(name: UIApplication.didEnterBackgroundNotification, object: nil)
         let paused = ticks
@@ -65,12 +65,12 @@ final class LivePollerTests: XCTestCase {
     func testRefreshesDoNotOverlap() async {
         var running = 0
         var maxConcurrent = 0
-        let poller = LivePoller(interval: { 0.01 }, networkStatus: nil) {
+        let poller = LivePoller(interval: { 0.01 }, networkStatus: nil, action: {
             running += 1
             maxConcurrent = max(maxConcurrent, running)
             try? await Task.sleep(nanoseconds: 50_000_000)
             running -= 1
-        }
+        })
         poller.start()
         await wait(0.3)
         poller.stop()

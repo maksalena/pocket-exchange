@@ -3,7 +3,7 @@ import DesignSystem
 
 /// Covers portfolio data in the app switcher snapshot.
 public final class PrivacyCoverViewController: UIViewController {
-    public override func viewDidLoad() {
+    override public func viewDidLoad() {
         super.viewDidLoad()
         let blur = UIVisualEffectView(effect: UIBlurEffect(style: .systemThickMaterial))
         view.addSubview(blur)

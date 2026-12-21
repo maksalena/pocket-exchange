@@ -13,7 +13,7 @@ public final class InstrumentCell: UICollectionViewListCell {
     private var lastPrice: Double?
     private var lastSecid: String?
 
-    public override init(frame: CGRect) {
+    override public init(frame: CGRect) {
         super.init(frame: frame)
         monogram.font = .systemFont(ofSize: 13, weight: .bold)
         monogram.textAlignment = .center
@@ -57,7 +57,7 @@ public final class InstrumentCell: UICollectionViewListCell {
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
-    public override func prepareForReuse() {
+    override public func prepareForReuse() {
         super.prepareForReuse()
         lastPrice = nil
         lastSecid = nil
@@ -99,7 +99,7 @@ public final class InstrumentCell: UICollectionViewListCell {
 public final class SkeletonCell: UICollectionViewCell {
     public static let reuseIdentifier = "SkeletonCell"
 
-    public override init(frame: CGRect) {
+    override public init(frame: CGRect) {
         super.init(frame: frame)
         let circle = ShimmerView()
         circle.layer.cornerRadius = 20

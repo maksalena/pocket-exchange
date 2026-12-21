@@ -42,7 +42,8 @@ public final class InstrumentPickerViewModel {
 
     private func apply(_ text: String) {
         items = text.isEmpty ? all : all.filter {
-            $0.instrument.secid.lowercased().contains(text) || $0.instrument.shortName.lowercased().contains(text) || $0.instrument.fullName.lowercased().contains(text)
+            let instrument = $0.instrument
+            return [instrument.secid, instrument.shortName, instrument.fullName].contains { $0.lowercased().contains(text) }
         }
     }
 }
@@ -66,7 +67,7 @@ public final class InstrumentPickerViewController: UIViewController, UISearchRes
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
-    public override func viewDidLoad() {
+    override public func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = Theme.Color.background
         navigationItem.leftBarButtonItem = UIBarButtonItem(systemItem: .cancel, primaryAction: UIAction { [weak self] _ in

@@ -38,7 +38,11 @@ public final class URLSessionHTTPClient: HTTPClient {
                         if pinning?.consumeRejection(taskIdentifier: identifier) == true {
                             continuation.resume(throwing: NetworkError.untrustedServer)
                         } else {
-                            networkLog.error("Request failed: \((error as NSError).domain, privacy: .public) \((error as NSError).code, privacy: .public) \((error as NSError).userInfo.description, privacy: .private)")
+                            let nsError = error as NSError
+                            networkLog.error("""
+                                Request failed: \(nsError.domain, privacy: .public) \(nsError.code, privacy: .public) \
+                                \(nsError.userInfo.description, privacy: .private)
+                                """)
                             continuation.resume(throwing: error)
                         }
                         return
@@ -79,15 +83,17 @@ public struct Endpoint: Sendable, Equatable {
     }
 
     public func url(base: URL) -> URL {
-        var components = URLComponents(url: base.appendingPathComponent(path), resolvingAgainstBaseURL: false)!
+        let full = base.appendingPathComponent(path)
+        guard var components = URLComponents(url: full, resolvingAgainstBaseURL: false) else { return full }
         components.queryItems = [URLQueryItem(name: "iss.meta", value: "off")] + query
-        return components.url!
+        return components.url ?? full
     }
 }
 
 /// Sends ISS requests with retries and maps every failure to `NetworkError`.
 public final class APIClient: Sendable {
-    public static let defaultBaseURL = URL(string: "https://iss.moex.com/iss")!
+    // swiftlint:disable:next force_unwrapping
+    public static let defaultBaseURL = URL(string: "https://iss.moex.com/iss")! // compile-time constant, always valid
 
     private let http: HTTPClient
     private let baseURL: URL

@@ -47,7 +47,7 @@ public final class SettingsViewController: UIViewController {
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
-    public override func viewDidLoad() {
+    override public func viewDidLoad() {
         super.viewDidLoad()
         var configuration = UICollectionLayoutListConfiguration(appearance: .insetGrouped)
         configuration.headerMode = .supplementary
@@ -65,12 +65,13 @@ public final class SettingsViewController: UIViewController {
         dataSource = UICollectionViewDiffableDataSource(collectionView: collectionView) { collectionView, indexPath, row in
             collectionView.dequeueConfiguredReusableCell(using: cell, for: indexPath, item: row)
         }
-        let header = UICollectionView.SupplementaryRegistration<UICollectionViewListCell>(elementKind: UICollectionView.elementKindSectionHeader) { view, _, indexPath in
+        typealias Supplementary = UICollectionView.SupplementaryRegistration<UICollectionViewListCell>
+        let header = Supplementary(elementKind: UICollectionView.elementKindSectionHeader) { view, _, indexPath in
             var content = UIListContentConfiguration.groupedHeader()
             content.text = Section(rawValue: indexPath.section)?.title
             view.contentConfiguration = content
         }
-        let footer = UICollectionView.SupplementaryRegistration<UICollectionViewListCell>(elementKind: UICollectionView.elementKindSectionFooter) { view, _, indexPath in
+        let footer = Supplementary(elementKind: UICollectionView.elementKindSectionFooter) { view, _, indexPath in
             var content = UIListContentConfiguration.groupedFooter()
             content.text = Section(rawValue: indexPath.section)?.footer
             view.contentConfiguration = content
@@ -85,7 +86,7 @@ public final class SettingsViewController: UIViewController {
             .store(in: &cancellables)
     }
 
-    public override func viewWillAppear(_ animated: Bool) {
+    override public func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         Task { await viewModel.reload() }
     }
@@ -129,12 +130,14 @@ public final class SettingsViewController: UIViewController {
             content.text = "Автоблокировка"
             content.image = UIImage(systemName: "timer")
             content.secondaryText = current.autoLock.title
-            cell.accessories = [.popUpMenu(menu(options: AutoLockTimeout.allCases.map { ($0.title, $0 == current.autoLock, $0) }) { [weak self] in self?.viewModel.setAutoLock($0) })]
+            let options = AutoLockTimeout.allCases.map { ($0.title, $0 == current.autoLock, $0) }
+            cell.accessories = [.popUpMenu(menu(options: options) { [weak self] in self?.viewModel.setAutoLock($0) })]
         case .refresh:
             content.text = "Обновление котировок"
             content.image = UIImage(systemName: "arrow.triangle.2.circlepath")
             content.secondaryText = "Каждые \(current.refreshInterval) с"
-            cell.accessories = [.popUpMenu(menu(options: SettingsStore.refreshOptions.map { ("Каждые \($0) с", $0 == current.refreshInterval, $0) }) { [weak self] in self?.viewModel.setRefreshInterval($0) })]
+            let options = SettingsStore.refreshOptions.map { ("Каждые \($0) с", $0 == current.refreshInterval, $0) }
+            cell.accessories = [.popUpMenu(menu(options: options) { [weak self] in self?.viewModel.setRefreshInterval($0) })]
         case .cache:
             content.text = "Очистить кэш"
             content.image = UIImage(systemName: "trash")

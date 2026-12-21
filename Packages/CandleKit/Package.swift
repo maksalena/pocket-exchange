@@ -37,6 +37,11 @@ let package = Package(
         .testTarget(name: "PersistenceTests", dependencies: ["Persistence"]),
         .testTarget(name: "MarketDataTests", dependencies: ["MarketData", "TestSupport"]),
         .testTarget(name: "ChartKitTests", dependencies: ["ChartKit"]),
+        .testTarget(
+            name: "SnapshotTests",
+            dependencies: ["DesignSystem", "ChartKit", "CatalogFeature", "PortfolioFeature", "LockFeature", "SettingsFeature", "SecurityKit", "TestSupport"],
+            exclude: ["__Snapshots__"]
+        ),
         .testTarget(name: "SecurityKitTests", dependencies: ["SecurityKit", "Persistence"]),
         .testTarget(name: "FeatureTests", dependencies: ["CatalogFeature", "WatchlistFeature", "DetailFeature", "PortfolioFeature", "LockFeature", "SettingsFeature", "SecurityKit", "Persistence", "TestSupport"])
     ]

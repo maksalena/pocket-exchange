@@ -72,7 +72,7 @@ final class AppDependencies {
 
         let service = DemoMarketService(liveTicks: arguments.contains("-liveTicks"))
         if arguments.contains("-offline") { service.failure = .offline }
-        let defaults = UserDefaults(suiteName: "uitests")!
+        let defaults = UserDefaults(suiteName: "uitests") ?? .standard
         defaults.removePersistentDomain(forName: "uitests")
         let favorites = FavoritesStore(storage: JSONFileStorage(url: nil))
         if arguments.contains("-seedFavorites") {
@@ -84,7 +84,10 @@ final class AppDependencies {
         if arguments.contains("-seedPortfolio") {
             for (seed, quantity) in zip(DemoMarketService.seeds.prefix(3), [30, 50, 2]) {
                 let cost = Decimal(price: (seed.price * 95).rounded() / 100)
-                portfolio.add(Position(secid: seed.secid, board: "TQBR", shortName: seed.short, quantity: Decimal(quantity * seed.lot), averagePrice: cost, lotSize: seed.lot))
+                portfolio.add(Position(
+                    secid: seed.secid, board: "TQBR", shortName: seed.short,
+                    quantity: Decimal(quantity * seed.lot), averagePrice: cost, lotSize: seed.lot
+                ))
             }
         }
 

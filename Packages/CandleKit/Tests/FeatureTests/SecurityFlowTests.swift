@@ -101,9 +101,13 @@ final class PasscodeViewModelTests: XCTestCase {
     }
 
     func testBiometricsHiddenWhenNotAllowedOrUnavailable() throws {
-        let unavailable = PasscodeViewModel(purpose: .unlock(allowBiometrics: true), passcode: try service(code: "2580"), biometrics: StubBiometricAuthenticator(kind: .none))
+        let unavailable = PasscodeViewModel(
+            purpose: .unlock(allowBiometrics: true), passcode: try service(code: "2580"), biometrics: StubBiometricAuthenticator(kind: .none)
+        )
         XCTAssertNil(unavailable.state.biometricSymbol)
-        let disabled = PasscodeViewModel(purpose: .unlock(allowBiometrics: false), passcode: try service(code: "2580"), biometrics: StubBiometricAuthenticator())
+        let disabled = PasscodeViewModel(
+            purpose: .unlock(allowBiometrics: false), passcode: try service(code: "2580"), biometrics: StubBiometricAuthenticator()
+        )
         XCTAssertNil(disabled.state.biometricSymbol)
     }
 
@@ -136,7 +140,10 @@ final class PasscodeViewModelTests: XCTestCase {
 
 @MainActor
 final class SettingsViewModelTests: XCTestCase {
-    private func make(passcode code: String? = nil, biometrics: StubBiometricAuthenticator = StubBiometricAuthenticator()) throws -> (SettingsViewModel, SettingsStore, PasscodeService) {
+    private func make(
+        passcode code: String? = nil,
+        biometrics: StubBiometricAuthenticator = StubBiometricAuthenticator()
+    ) throws -> (SettingsViewModel, SettingsStore, PasscodeService) {
         let defaults = UserDefaults(suiteName: "settings-tests")!
         defaults.removePersistentDomain(forName: "settings-tests")
         let settings = SettingsStore(defaults: defaults)

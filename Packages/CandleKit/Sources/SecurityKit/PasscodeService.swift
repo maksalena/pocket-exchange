@@ -42,7 +42,7 @@ public final class PasscodeService {
     }
 
     public var isPasscodeSet: Bool {
-        ((try? store.data(for: Keys.hash)) ?? nil) != nil
+        ((try? store.data(for: Keys.hash))) != nil
     }
 
     public func setPasscode(_ code: String) throws {

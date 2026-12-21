@@ -26,7 +26,7 @@ public final class SearchResultsViewController: UIViewController, UISearchResult
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
-    public override func viewDidLoad() {
+    override public func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = Theme.Color.background
         var configuration = UICollectionLayoutListConfiguration(appearance: .plain)

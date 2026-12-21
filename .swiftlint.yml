@@ -1,0 +1,51 @@
+included:
+  - App
+  - Packages/CandleKit/Sources
+  - Packages/CandleKit/Tests
+  - UITests
+excluded:
+  - Packages/CandleKit/.build
+  - build
+
+disabled_rules:
+  - todo
+  - trailing_comma        # trailing commas keep diffs small
+  - opening_brace         # multi-line conditions
+  - nesting
+
+opt_in_rules:
+  - closure_spacing
+  - empty_count
+  - explicit_init
+  - first_where
+  - force_unwrapping
+  - implicit_return
+  - last_where
+  - modifier_order
+  - redundant_nil_coalescing
+  - sorted_first_last
+  - toggle_bool
+  - unneeded_parentheses_in_closure_argument
+  - weak_delegate
+
+line_length:
+  warning: 160
+  error: 200
+  ignores_comments: true
+type_body_length: [400, 600]
+file_length: [600, 800]
+function_body_length: [80, 120]
+cyclomatic_complexity: [15, 25]
+identifier_name:
+  min_length: 1
+  excluded: [id, x, y, i]
+large_tuple: [4, 6]
+implicit_return:
+  included: [closure, getter]
+
+custom_rules:
+  no_storyboards:
+    name: "No storyboards"
+    regex: 'UIStoryboard|instantiateViewController|@IBOutlet|@IBAction'
+    message: "Screens are built in code"
+    severity: error

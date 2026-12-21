@@ -28,7 +28,7 @@ public final class PortfolioViewController: UIViewController {
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
-    public override func viewDidLoad() {
+    override public func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = Theme.Color.background
         let add = UIBarButtonItem(systemItem: .add, primaryAction: UIAction { [weak self] _ in self?.viewModel.add() })
@@ -42,7 +42,7 @@ public final class PortfolioViewController: UIViewController {
             .store(in: &cancellables)
     }
 
-    public override func viewWillAppear(_ animated: Bool) {
+    override public func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         viewModel.startLive()
         if let selected = collectionView.indexPathsForSelectedItems?.first {
@@ -50,7 +50,7 @@ public final class PortfolioViewController: UIViewController {
         }
     }
 
-    public override func viewWillDisappear(_ animated: Bool) {
+    override public func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
         viewModel.stopLive()
     }
@@ -118,7 +118,8 @@ public final class PortfolioViewController: UIViewController {
         case .empty:
             stateView.configure(.empty(
                 title: "Портфель пуст",
-                message: "Нажмите «+», чтобы добавить первую покупку, или кнопку «Добавить в портфель» на экране бумаги. Это демо-портфель: деньги не списываются",
+                message: "Нажмите «+», чтобы добавить первую покупку, или кнопку «Добавить в портфель» на экране бумаги. "
+                    + "Это демо-портфель: деньги не списываются",
                 symbol: "briefcase"
             ))
             collectionView.backgroundView = stateView

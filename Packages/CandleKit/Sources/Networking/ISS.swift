@@ -31,9 +31,15 @@ public enum ISSValue: Decodable, Hashable, Sendable {
     var string: String? {
         switch self {
         case .string(let value): value
-        case .number(let value): value.rounded() == value ? String(Int(value)) : String(value)
+        case .number(let value): Self.format(value)
         default: nil
         }
+    }
+
+    /// Whole numbers without a trailing ".0" (e.g. secid-like numeric codes).
+    private static func format(_ value: Double) -> String {
+        if value.rounded() == value { return String(Int(value)) }
+        return String(value)
     }
 }
 

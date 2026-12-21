@@ -67,7 +67,11 @@ public final class SettingsViewModel {
 
     public func setPasscodeEnabled(_ enabled: Bool) {
         guard enabled != state.passcodeEnabled else { return }
-        enabled ? onCreatePasscode?() : onDisablePasscode?()
+        if enabled {
+            onCreatePasscode?()
+        } else {
+            onDisablePasscode?()
+        }
     }
 
     public func changePasscode() {

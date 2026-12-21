@@ -42,4 +42,3 @@ final class IndexCell: UICollectionViewCell {
         accessibilityValue = "\(Format.price(index.value, decimals: 2, currency: false)), \(Format.percent(index.changePercent))"
     }
 }
-

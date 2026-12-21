@@ -7,7 +7,7 @@ public final class SectionHeaderView: UICollectionReusableView {
     private let titleLabel = UILabel()
     private let captionLabel = UILabel()
 
-    public override init(frame: CGRect) {
+    override public init(frame: CGRect) {
         super.init(frame: frame)
         titleLabel.font = Theme.Font.scaled(Theme.Font.title, style: .title2)
         titleLabel.adjustsFontForContentSizeCategory = true
