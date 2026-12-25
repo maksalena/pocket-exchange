@@ -66,7 +66,7 @@ public final class PortfolioViewController: UIViewController {
                 configuration.headerMode = .supplementary
                 configuration.trailingSwipeActionsConfigurationProvider = { indexPath in self?.swipeActions(at: indexPath) }
             }
-            return NSCollectionLayoutSection.list(using: configuration, layoutEnvironment: environment)
+            return NSCollectionLayoutSection.listWithScrollingHeader(using: configuration, layoutEnvironment: environment)
         }
         collectionView = UICollectionView(frame: .zero, collectionViewLayout: layout)
         collectionView.backgroundColor = Theme.Color.background

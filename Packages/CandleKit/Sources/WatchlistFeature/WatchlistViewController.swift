@@ -73,7 +73,9 @@ public final class WatchlistViewController: UIViewController {
             delete.image = UIImage(systemName: "trash")
             return UISwipeActionsConfiguration(actions: [delete])
         }
-        collectionView = UICollectionView(frame: .zero, collectionViewLayout: UICollectionViewCompositionalLayout.list(using: configuration))
+        collectionView = UICollectionView(frame: .zero, collectionViewLayout: UICollectionViewCompositionalLayout { _, environment in
+            .listWithScrollingHeader(using: configuration, layoutEnvironment: environment)
+        })
         collectionView.backgroundColor = Theme.Color.background
         collectionView.delegate = self
         collectionView.accessibilityIdentifier = "watchlist.list"
@@ -119,7 +121,11 @@ public final class WatchlistViewController: UIViewController {
         dataSource.reorderingHandlers.canReorderItem = { _ in true }
         dataSource.reorderingHandlers.didReorder = { [weak self] transaction in
             Haptics.selection()
-            self?.viewModel.reorder(transaction.finalSnapshot.itemIdentifiers)
+            let order = transaction.finalSnapshot.itemIdentifiers
+            // didReorder runs inside the data source's own apply. Updating the store synchronously
+            // re-renders and applies a second snapshot underneath it (UIKit deadlock assertion),
+            // so commit the new order after the current transaction finishes.
+            DispatchQueue.main.async { self?.viewModel.reorder(order) }
         }
     }
 

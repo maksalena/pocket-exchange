@@ -32,3 +32,17 @@ public final class SectionHeaderView: UICollectionReusableView {
         accessibilityIdentifier = "header.\(title ?? "caption")"
     }
 }
+
+public extension NSCollectionLayoutSection {
+    /// Plain list whose header scrolls with the content instead of sticking to the top.
+    /// On iOS 26 a pinned header sits under the Liquid Glass scroll-edge effect and never matches it:
+    /// a clear header lets rows show through, an opaque one looks like a separate band.
+    static func listWithScrollingHeader(
+        using configuration: UICollectionLayoutListConfiguration,
+        layoutEnvironment: NSCollectionLayoutEnvironment
+    ) -> NSCollectionLayoutSection {
+        let section = list(using: configuration, layoutEnvironment: layoutEnvironment)
+        section.boundarySupplementaryItems.forEach { $0.pinToVisibleBounds = false }
+        return section
+    }
+}

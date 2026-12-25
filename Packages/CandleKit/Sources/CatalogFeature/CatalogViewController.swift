@@ -57,6 +57,12 @@ public final class CatalogViewController: UIViewController {
         viewModel.stopLive()
     }
 
+    override public func viewIsAppearing(_ animated: Bool) {
+        super.viewIsAppearing(animated)
+        // Set here, not in viewDidLoad: UIKit resets the edge style when the scroll view is attached to the navigation bar.
+        collectionView.useHardTopEdgeEffect()
+    }
+
     override public func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         viewModel.onAppear()
@@ -108,7 +114,7 @@ public final class CatalogViewController: UIViewController {
                     separator.bottomSeparatorInsets.leading = 68
                     return separator
                 }
-                return NSCollectionLayoutSection.list(using: configuration, layoutEnvironment: environment)
+                return NSCollectionLayoutSection.listWithScrollingHeader(using: configuration, layoutEnvironment: environment)
             }
         }
     }

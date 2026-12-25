@@ -122,6 +122,12 @@ public final class InstrumentPickerViewController: UIViewController, UISearchRes
         Task { await viewModel.load() }
     }
 
+    override public func viewIsAppearing(_ animated: Bool) {
+        super.viewIsAppearing(animated)
+        // Set here, not in viewDidLoad: UIKit resets the edge style when the scroll view is attached to the navigation bar.
+        collectionView.useHardTopEdgeEffect()
+    }
+
     public func updateSearchResults(for searchController: UISearchController) {
         viewModel.filter = searchController.searchBar.text ?? ""
     }

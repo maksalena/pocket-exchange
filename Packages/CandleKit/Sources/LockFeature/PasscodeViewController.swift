@@ -190,7 +190,7 @@ final class KeypadView: UIView {
 
     var biometricSymbol: String? {
         didSet {
-            biometricButton.isHidden = biometricSymbol == nil
+            setBiometricButtonVisible(biometricSymbol != nil)
             biometricButton.configuration?.image = biometricSymbol.flatMap { UIImage(systemName: $0) }
         }
     }
@@ -212,7 +212,7 @@ final class KeypadView: UIView {
         biometricButton.accessibilityIdentifier = "pin.biometrics"
         biometricButton.accessibilityLabel = "Войти по биометрии"
         biometricButton.addAction(UIAction { [weak self] _ in self?.onBiometrics?() }, for: .primaryActionTriggered)
-        biometricButton.isHidden = true
+        setBiometricButtonVisible(false)
         let delete = UIButton(configuration: .plain())
         delete.configuration?.image = UIImage(systemName: "delete.left")
         delete.configuration?.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(pointSize: 22)
@@ -228,6 +228,15 @@ final class KeypadView: UIView {
 
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+
+    /// Hides the button but keeps its slot. `isHidden` would make the stack view collapse it
+    /// and shift "0" off the centre of the row.
+    private func setBiometricButtonVisible(_ visible: Bool) {
+        biometricButton.alpha = visible ? 1 : 0
+        biometricButton.isUserInteractionEnabled = visible
+        biometricButton.accessibilityElementsHidden = !visible
+        biometricButton.isAccessibilityElement = visible
+    }
 
     private func makeRow(_ views: [UIView]) -> UIStackView {
         let row = UIStackView(arrangedSubviews: views)

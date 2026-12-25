@@ -160,6 +160,28 @@ final class CandleUITests: XCTestCase {
         XCTAssertTrue(app.buttons["detail.addToPortfolio"].waitForLabel(containing: "Докупить"))
     }
 
+    /// Regression: reordering used to apply a snapshot inside the data source's own apply and crash.
+    func testReorderWatchlistInEditMode() {
+        launch(["-seedFavorites", "-startTab", "1"])
+        let first = app.cells.element(boundBy: 0)
+        XCTAssertTrue(first.waitForExistence(timeout: 5))
+        let initialFirst = first.identifier
+        let third = app.cells.element(boundBy: 2)
+        app.buttons["watchlist.edit"].tap()
+
+        // Drag the first row by its reorder handle (trailing edge) below the third row.
+        let handle = first.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5))
+        handle.press(forDuration: 0.6, thenDragTo: third.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.9)))
+
+        XCTAssertEqual(app.state, .runningForeground)
+        XCTAssertNotEqual(app.cells.element(boundBy: 0).identifier, initialFirst)
+        app.buttons["watchlist.edit"].tap()
+        let moved = app.cells[initialFirst]
+        XCTAssertTrue(moved.exists)
+        XCTAssertGreaterThan(moved.frame.minY, app.cells.element(boundBy: 0).frame.minY)
+        attach("watchlist-reordered")
+    }
+
     // MARK: - Security
 
     private func enterCode(_ code: String) {
