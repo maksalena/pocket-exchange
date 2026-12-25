@@ -99,7 +99,7 @@ Market data from the free API is delayed by 15 minutes, and the UI says so.
 
 ## Running
 
-Requirements: Xcode 16+ (developed with Xcode 26), iOS 17+, [XcodeGen](https://github.com/yonaskolb/XcodeGen).
+Requirements: Xcode 26 (Swift 6.2), iOS 17+, [XcodeGen](https://github.com/yonaskolb/XcodeGen).
 
 ```sh
 cp Configs/Local.xcconfig.example Configs/Local.xcconfig   # put your Team ID there (git-ignored); only needed for devices

@@ -10,7 +10,10 @@ let networkLog = Logger(subsystem: "com.maksimova.candle.app", category: "networ
 /// iss.moex.com is signed by the Russian Trusted Root CA, which is not in Apple's trust store.
 /// Instead of disabling TLS validation, the app ships that root and trusts it — and only it —
 /// for `*.moex.com`. Every other host goes through the default system evaluation.
-public final class TrustEvaluator: Sendable {
+///
+/// `@unchecked`: the only state is an immutable array of certificates created once in `init`.
+/// `SecCertificate` is immutable and thread-safe, but only the iOS 26 SDK marks it `Sendable`.
+public final class TrustEvaluator: @unchecked Sendable {
     /// SHA-256 of the bundled root (DER). Protects against a swapped resource.
     public static let pinnedRootSHA256 = "d26d2d0231b7c39f92cc738512ba54103519e4405d68b5bd703e9788ca8ecf31"
     public static let pinnedHostSuffix = "moex.com"

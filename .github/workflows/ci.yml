@@ -21,21 +21,39 @@ jobs:
 
   test:
     runs-on: macos-15
-    timeout-minutes: 45
+    timeout-minutes: 60
     env:
-      DEST: "platform=iOS Simulator,name=iPhone 16 Pro"
       DERIVED: ${{ github.workspace }}/DerivedData
     steps:
       - uses: actions/checkout@v4
-      - name: Select Xcode
-        run: sudo xcode-select -s "$(ls -d /Applications/Xcode_16*.app | sort -V | tail -1)"
+
+      - name: Select Xcode 26
+        # The project targets the Xcode 26 toolchain (Swift 6.2, iOS 26 SDK), same as local development.
+        run: |
+          XCODE=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          if [ -z "$XCODE" ]; then echo "::error::Xcode 26 is not installed on this runner"; ls -d /Applications/Xcode*.app; exit 1; fi
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
+
+      - name: Pick a simulator
+        # Device names change between Xcode releases, so take the first available iPhone Pro.
+        run: |
+          SIM=$(xcrun simctl list devices available | grep -E "iPhone [0-9]+ Pro \(" | head -1 | grep -oE "[0-9A-F-]{36}")
+          if [ -z "$SIM" ]; then echo "::error::No iPhone simulator available"; xcrun simctl list devices available; exit 1; fi
+          echo "Using simulator $SIM"
+          echo "DEST=platform=iOS Simulator,id=$SIM" >> "$GITHUB_ENV"
+          echo "SIM_ID=$SIM" >> "$GITHUB_ENV"
+
       - name: Install XcodeGen
         run: brew install xcodegen
+
       - name: Unit tests (package)
-        # Snapshot references are recorded on iPhone 16 Pro / iOS 18.2; other runtimes render text slightly differently.
+        # Snapshot references are recorded on iPhone 16 Pro / iOS 18.2; other devices render slightly differently.
         run: ./scripts/test-package.sh -skip-testing:SnapshotTests
+
       - name: UI tests (demo mode)
         run: ./scripts/test-ui.sh
+
       - name: Upload results on failure
         if: failure()
         uses: actions/upload-artifact@v4
