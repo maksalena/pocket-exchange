@@ -92,8 +92,10 @@ public struct Endpoint: Sendable, Equatable {
 
 /// Sends ISS requests with retries and maps every failure to `NetworkError`.
 public final class APIClient: Sendable {
-    // swiftlint:disable:next force_unwrapping
-    public static let defaultBaseURL = URL(string: "https://iss.moex.com/iss")! // compile-time constant, always valid
+    public static let defaultBaseURL: URL = {
+        guard let url = URL(string: "https://iss.moex.com/iss") else { preconditionFailure("Invalid ISS base URL") }
+        return url
+    }()
 
     private let http: HTTPClient
     private let baseURL: URL

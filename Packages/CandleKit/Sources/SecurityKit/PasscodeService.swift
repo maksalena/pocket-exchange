@@ -104,12 +104,12 @@ public final class PasscodeService {
 
     private var failureCount: Int {
         guard let data = try? store.data(for: Keys.failures) else { return 0 }
-        return Int(String(decoding: data, as: UTF8.self)) ?? 0
+        return String(bytes: data, encoding: .utf8).flatMap { Int($0) } ?? 0
     }
 
     private var lockedUntil: Date? {
         guard let data = try? store.data(for: Keys.lockedUntil),
-              let seconds = Double(String(decoding: data, as: UTF8.self)) else { return nil }
+              let seconds = String(bytes: data, encoding: .utf8).flatMap({ Double($0) }) else { return nil }
         return Date(timeIntervalSince1970: seconds)
     }
 

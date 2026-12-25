@@ -114,7 +114,7 @@ final class RetryTests: XCTestCase {
         let sleeper = RecordingSleeper()
         let client = APIClient(http: http, retryPolicy: RetryPolicy(maxAttempts: 3, jitter: 0), sleeper: sleeper)
         let data = try await client.send(Endpoint(path: "x"))
-        XCTAssertEqual(String(decoding: data, as: UTF8.self), "ok")
+        XCTAssertEqual(String(bytes: data, encoding: .utf8), "ok")
         XCTAssertEqual(http.requestCount, 3)
         XCTAssertEqual(sleeper.delays, [0.5, 1.0])
     }
