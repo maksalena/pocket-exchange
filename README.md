@@ -128,13 +128,10 @@ Live network tests are opt-in: `TEST_RUNNER_LIVE_TESTS=1 ./scripts/test-package.
 
 Snapshot references are recorded on an iPhone 16 Pro simulator with iOS 18.2. To record them again, delete the PNG, or run with `TEST_RUNNER_SNAPSHOT_RECORD=1`.
 
-Releasing to the App Store (metadata, privacy answers, review notes, checklist): see [AppStore/README.md](AppStore/README.md). Privacy policy: [PRIVACY.md](PRIVACY.md).
-
 ## Project layout
 
 ```
 App/                 app target: AppDelegate, SceneDelegate, composition root, coordinators, privacy manifest
-AppStore/            App Store metadata and 6.9" screenshots (./scripts/appstore-screenshots.sh)
 Configs/             signing xcconfig; Local.xcconfig with the Team ID is git-ignored
 Packages/CandleKit/  all modules + tests
 UITests/             XCUITest suite

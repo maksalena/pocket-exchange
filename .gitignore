@@ -15,4 +15,3 @@ Configs/Local.xcconfig
 *.ipa
 *.xcarchive
 *.dSYM.zip
-AppStore/build/
