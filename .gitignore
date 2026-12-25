@@ -7,3 +7,12 @@ xcuserdata/
 *.xcuserstate
 Candle.xcodeproj/
 *.xcresult
+
+# Personal signing settings (Team ID) — see Configs/Local.xcconfig.example
+Configs/Local.xcconfig
+# Local tooling
+.claude/
+*.ipa
+*.xcarchive
+*.dSYM.zip
+AppStore/build/

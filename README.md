@@ -1,8 +1,8 @@
-# Candle — Moscow Exchange quotes
+# PocketExchange — Moscow Exchange quotes
 
 A minimal iOS app for Moscow Exchange (MOEX) stocks. It has a live market list, candlestick charts, a watchlist, a demo portfolio, and passcode / Face ID protection.
 
-All screens are built in code with UIKit: no storyboards, no SwiftUI, no third-party dependencies.
+All screens are built in code with UIKit: no storyboards, no SwiftUI, no third-party dependencies. The project and its modules are named `Candle`; users see the app as **PocketExchange**.
 
 | Market | Portfolio | Lock screen | Settings |
 |---|---|---|---|
@@ -86,7 +86,7 @@ Each screen has one view-state struct published by its view model (`@Published v
 | **4. Combine + MVVM** | every `*ViewModel` | `@Published` state, `debounce` / `removeDuplicates` search pipeline, async/await + `Task` cancellation of stale chart loads, Swift 6 strict concurrency. |
 | **5. Security** | `SecurityKit`, `LockFeature`, `TrustEvaluator` | PBKDF2-SHA256 (120k iterations, 16-byte random salt), constant-time compare, Keychain items `WhenUnlockedThisDeviceOnly`, persistent lockout (30 s → 15 min), LocalAuthentication behind a protocol, a separate lock window, app-switcher privacy cover. **Certificate pinning**: `*.moex.com` must chain to the bundled *Russian Trusted Root CA* (its SHA-256 fingerprint is checked at startup). |
 | **6. Modular architecture** | `Packages/CandleKit` | 14 modules, coordinators, a single composition root (`AppDependencies`) with `live()` and `uiTesting()` graphs. |
-| **7. Tests** | `Tests/`, `UITests/` | 150+ unit tests (formatters, Decimal math, retry, pinning, ISS decoding, cache, repository, poller, every view model, passcode flows). **Snapshot tests** of 7 screens and components with 17 light and dark reference images, using a small dependency-free helper. 13 **XCUITests** on deterministic demo data, including real Keychain, auto-lock after backgrounding, Face ID success / failure and the full portfolio flow. |
+| **7. Tests** | `Tests/`, `UITests/` | 150+ unit tests (formatters, Decimal math, retry, pinning, ISS decoding, cache, repository, poller, every view model, passcode flows). **Snapshot tests** of 7 screens and components with 17 light and dark reference images, using a small dependency-free helper. 14 **XCUITests** on deterministic demo data, including real Keychain, auto-lock after backgrounding, Face ID success / failure and the full portfolio flow. |
 
 ### Notes on the exchange's TLS
 
@@ -102,6 +102,7 @@ Market data from the free API is delayed by 15 minutes, and the UI says so.
 Requirements: Xcode 16+ (developed with Xcode 26), iOS 17+, [XcodeGen](https://github.com/yonaskolb/XcodeGen).
 
 ```sh
+cp Configs/Local.xcconfig.example Configs/Local.xcconfig   # put your Team ID there (git-ignored); only needed for devices
 xcodegen generate && open Candle.xcodeproj    # the project file is generated, not committed
 
 ./scripts/test-package.sh                     # unit + snapshot tests
@@ -127,10 +128,14 @@ Live network tests are opt-in: `TEST_RUNNER_LIVE_TESTS=1 ./scripts/test-package.
 
 Snapshot references are recorded on an iPhone 16 Pro simulator with iOS 18.2. To record them again, delete the PNG, or run with `TEST_RUNNER_SNAPSHOT_RECORD=1`.
 
+Releasing to the App Store (metadata, privacy answers, review notes, checklist): see [AppStore/README.md](AppStore/README.md). Privacy policy: [PRIVACY.md](PRIVACY.md).
+
 ## Project layout
 
 ```
-App/                 app target: AppDelegate, SceneDelegate, composition root, coordinators
+App/                 app target: AppDelegate, SceneDelegate, composition root, coordinators, privacy manifest
+AppStore/            App Store metadata and 6.9" screenshots (./scripts/appstore-screenshots.sh)
+Configs/             signing xcconfig; Local.xcconfig with the Team ID is git-ignored
 Packages/CandleKit/  all modules + tests
 UITests/             XCUITest suite
 scripts/             build, run and test scripts, icon generator

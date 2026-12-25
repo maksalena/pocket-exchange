@@ -18,7 +18,7 @@ public final class SettingsViewController: UIViewController {
 
         var footer: String? {
             switch self {
-            case .security: "Код хранится в связке ключей только в виде хэша PBKDF2 с солью. После 5 неверных попыток ввод блокируется"
+            case .security: "Код хранится в связке ключей только в виде хэша PBKDF2. После 5 неверных попыток ввод блокируется"
             case .data: "Котировки Московской биржи приходят с задержкой 15 минут. Кэш нужен, чтобы приложение работало без сети"
             case .about: nil
             }

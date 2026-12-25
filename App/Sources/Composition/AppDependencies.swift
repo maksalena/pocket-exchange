@@ -93,7 +93,7 @@ final class AppDependencies {
 
         let secureStore: SecureStore
         if arguments.contains("-keychain") {
-            let keychain = KeychainStore(service: "com.candle.app.uitests")
+            let keychain = KeychainStore(service: "com.maksimova.candle.app.uitests")
             for key in ["passcode.hash", "passcode.salt", "passcode.failures", "passcode.lockedUntil"] { try? keychain.remove(key) }
             secureStore = keychain
         } else {

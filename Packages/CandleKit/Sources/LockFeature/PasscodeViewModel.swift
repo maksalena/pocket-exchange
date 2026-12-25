@@ -1,5 +1,6 @@
 import Foundation
 import Combine
+import CoreKit
 import SecurityKit
 
 /// Drives every passcode flow: unlock, create, change, disable.
@@ -75,7 +76,7 @@ public final class PasscodeViewModel {
 
     public func useBiometrics() async {
         guard let biometrics, state.isInputEnabled else { return }
-        if await biometrics.authenticate(reason: "Разблокировать Candle") {
+        if await biometrics.authenticate(reason: "Вход в приложение «\(AppInfo.displayName)»") {
             events.send(.success)
             onFinish?(.unlocked)
         }

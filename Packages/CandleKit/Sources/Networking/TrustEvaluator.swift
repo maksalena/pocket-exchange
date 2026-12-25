@@ -3,7 +3,7 @@ import Security
 import CryptoKit
 import os
 
-let networkLog = Logger(subsystem: "com.candle.app", category: "network")
+let networkLog = Logger(subsystem: "com.maksimova.candle.app", category: "network")
 
 /// Certificate pinning for MOEX hosts.
 ///

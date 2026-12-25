@@ -16,7 +16,7 @@ public enum SecureStoreError: Error, Equatable {
 public final class KeychainStore: SecureStore {
     private let service: String
 
-    public init(service: String = "com.candle.app.secure") {
+    public init(service: String = "com.maksimova.candle.app.secure") {
         self.service = service
     }
 

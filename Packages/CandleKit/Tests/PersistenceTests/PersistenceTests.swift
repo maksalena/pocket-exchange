@@ -62,7 +62,7 @@ final class SecureStoreTests: XCTestCase {
     }
 
     func testKeychainStoreRoundTrip() throws {
-        let store = KeychainStore(service: "com.candle.tests.\(UUID().uuidString)")
+        let store = KeychainStore(service: "com.maksimova.candle.tests.\(UUID().uuidString)")
         do {
             try store.set(Data("secret".utf8), for: "pin")
         } catch SecureStoreError.unexpectedStatus(let status) where status == errSecMissingEntitlement {

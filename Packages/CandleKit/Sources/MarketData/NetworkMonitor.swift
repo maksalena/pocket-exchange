@@ -23,7 +23,7 @@ public final class NetworkMonitor: NetworkStatusProviding {
             let online = path.status == .satisfied
             Task { @MainActor in self?.subject.send(online) }
         }
-        monitor.start(queue: DispatchQueue(label: "com.candle.network-monitor"))
+        monitor.start(queue: DispatchQueue(label: "com.maksimova.candle.network-monitor"))
     }
 
     deinit {

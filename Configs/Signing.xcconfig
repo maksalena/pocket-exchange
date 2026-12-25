@@ -1,0 +1,5 @@
+// Code signing. The Apple Developer Team ID is personal, so it is NOT committed:
+// copy Configs/Local.xcconfig.example to Configs/Local.xcconfig (git-ignored) and put your Team ID there.
+CODE_SIGN_STYLE = Automatic
+DEVELOPMENT_TEAM =
+#include? "Local.xcconfig"

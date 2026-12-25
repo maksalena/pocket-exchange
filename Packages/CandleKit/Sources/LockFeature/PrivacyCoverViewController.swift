@@ -1,4 +1,5 @@
 import UIKit
+import CoreKit
 import DesignSystem
 
 /// Covers portfolio data in the app switcher snapshot.
@@ -12,7 +13,7 @@ public final class PrivacyCoverViewController: UIViewController {
         logo.tintColor = Theme.Color.accent
         logo.preferredSymbolConfiguration = UIImage.SymbolConfiguration(pointSize: 44, weight: .semibold)
         let name = UILabel()
-        name.text = "Candle"
+        name.text = AppInfo.displayName
         name.font = Theme.Font.title
         let stack = UIStackView(arrangedSubviews: [logo, name])
         stack.axis = .vertical
